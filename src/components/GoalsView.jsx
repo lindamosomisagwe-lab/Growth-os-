@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { pageCard, expandCollapse, slideUp, fade } from '../lib/animations';
 import { db } from '../firebase-config';
 import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { track } from '../lib/analytics';
 
 const CATEGORY_STYLES = {
   mental_health:        { color: '#4969BA', rgb: '73,105,186' },
@@ -141,6 +142,7 @@ export default function GoalsView({ user }) {
       await updateDoc(subgoalRef, {
         completed: !currentCompleted
       });
+      track('goal_progress_updated', { completed: !currentCompleted });
       // Update local state directly
       setGoals(prev => prev.map(g => {
         if (g.id !== goalId) return g;
@@ -169,6 +171,7 @@ export default function GoalsView({ user }) {
         tier: 1,
         createdAt: serverTimestamp()
       });
+      track('goal_created');
       setIsAddingGoal(false);
       setNewGoal({ title: '', area: '', description: '' });
       fetchGoalsAndSubgoals();

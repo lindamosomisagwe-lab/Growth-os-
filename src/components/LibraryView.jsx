@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { RESOURCES, DIMENSION_META, getResourcesForDimension } from '../data/resources';
 import { coverUrlWithFallback, isBlankCover } from '../lib/progress';
+import { track } from '../lib/analytics';
 
 const TYPE_LABELS = {
   book: { label: 'Book', icon: '📚' },
@@ -36,17 +37,17 @@ function BookCard({ resource }) {
         <p className="resource-description">{resource.description}</p>
         <div className="resource-book-links">
           {resource.amazonLink && (
-            <a href={resource.amazonLink} target="_blank" rel="noopener noreferrer" className="resource-link resource-link--amazon">
+            <a href={resource.amazonLink} target="_blank" rel="noopener noreferrer" className="resource-link resource-link--amazon" onClick={() => track('resource_clicked', { kind: 'amazon' })}>
               Amazon
             </a>
           )}
           {resource.audibleLink && (
-            <a href={resource.audibleLink} target="_blank" rel="noopener noreferrer" className="resource-link resource-link--audible">
+            <a href={resource.audibleLink} target="_blank" rel="noopener noreferrer" className="resource-link resource-link--audible" onClick={() => track('resource_clicked', { kind: 'audible' })}>
               Audible
             </a>
           )}
           {resource.goodreadsLink && (
-            <a href={resource.goodreadsLink} target="_blank" rel="noopener noreferrer" className="resource-link resource-link--goodreads">
+            <a href={resource.goodreadsLink} target="_blank" rel="noopener noreferrer" className="resource-link resource-link--goodreads" onClick={() => track('resource_clicked', { kind: 'goodreads' })}>
               Goodreads
             </a>
           )}

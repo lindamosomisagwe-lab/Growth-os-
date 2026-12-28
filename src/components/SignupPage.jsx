@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { auth } from '../firebase-config';
+import { auth, db } from '../firebase-config';
+import { doc, getDoc } from 'firebase/firestore';
+import { checkInvite, INVITE_MESSAGES, redeemInvite, bypassesInvite } from '../lib/invites';
+import { track } from '../lib/analytics';
 import { Eye, EyeOff } from 'lucide-react';
 
 export default function SignupPage() {
@@ -11,13 +14,36 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const navigate = useNavigate();
+
+  // Private beta: a valid invite code is required for new accounts.
+  // Founder accounts and people who already completed onboarding pass
+  // without one, so nobody with access is locked out.
+  const finishSignup = async (user, isNewAccount) => {
+    if (bypassesInvite(user)) return true;
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    const data = snap.exists() ? snap.data() : {};
+    if (data.betaAccess === true || data.onboardingComplete === true) return true;
+    const result = await checkInvite(inviteCode);
+    if (!result.ok) {
+      setError(INVITE_MESSAGES[result.reason] || INVITE_MESSAGES.invalid);
+      return false;
+    }
+    await redeemInvite(result.code, user);
+    if (isNewAccount) track('account_created', { via: 'signup' });
+    return true;
+  };
 
   const handleGoogle = async () => {
     setLoading(true);
+    setError('');
+    try { sessionStorage.setItem('eid_beta_pending', '1'); } catch { /* ignore */ }
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-      // App.jsx will automatically redirect based on user state
+      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      const isNew = result.user.metadata.creationTime === result.user.metadata.lastSignInTime;
+      await finishSignup(result.user, isNew);
+      // App.jsx redirects based on user state, or shows the invite gate.
     } catch (e) {
       setError(e.message);
     } finally {
@@ -28,9 +54,20 @@ export default function SignupPage() {
   const handleEmail = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
+    // Check the code before creating the account where possible.
+    if (inviteCode.trim()) {
+      const result = await checkInvite(inviteCode);
+      if (!result.ok) {
+        setError(INVITE_MESSAGES[result.reason] || INVITE_MESSAGES.invalid);
+        setLoading(false);
+        return;
+      }
+    }
+    try { sessionStorage.setItem('eid_beta_pending', '1'); } catch { /* ignore */ }
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      // App.jsx will automatically redirect based on user state
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      await finishSignup(result.user, true);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -212,6 +249,35 @@ export default function SignupPage() {
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{
+                display: 'block', fontSize: '11px', fontWeight: '600',
+                color: 'var(--text-secondary)', letterSpacing: '0.05em',
+                textTransform: 'uppercase', marginBottom: '6px'
+              }}>
+                Beta invite code
+              </label>
+              <input
+                type="text"
+                value={inviteCode}
+                onChange={e => setInviteCode(e.target.value)}
+                placeholder="EID-XXXX-XXXX"
+                autoComplete="off"
+                style={{
+                  width: '100%', padding: '11px 14px',
+                  background: 'rgba(24,24,23,0.02)',
+                  border: '1px solid rgba(24,24,23,0.12)',
+                  borderRadius: '8px',
+                  fontSize: '14px', color: 'var(--text-primary)',
+                  outline: 'none', boxSizing: 'border-box',
+                  letterSpacing: '0.06em', textTransform: 'uppercase'
+                }}
+              />
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}>
+                Ever in Draft is in private beta. No code yet? Join the First Draft waitlist on the home page.
               </div>
             </div>
 

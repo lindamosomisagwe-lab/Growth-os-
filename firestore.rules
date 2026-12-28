@@ -2,14 +2,28 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper function
+    // Helper functions
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
 
+    // Founder allowlist for the private dashboard. Keep in sync with
+    // FOUNDER_EMAILS in src/lib/beta.js. Verified email is required so
+    // an unverified password account cannot claim a founder address.
+    function isFounder() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in
+          ['lindasagwe@gmail.com', 'everindraft@gmail.com'];
+    }
+
     // Users can only access their own documents
     match /users/{userId} {
-      allow read, write: if isOwner(userId);
+      // Founder may read account records for beta management (counts,
+      // onboarding and invite status). Writing stays owner-only, and
+      // subcollections below stay private to the owner.
+      allow read: if isOwner(userId) || isFounder();
+      allow write: if isOwner(userId);
     }
     match /users/{userId}/{document=**} {
       allow read, write: if isOwner(userId);
@@ -77,20 +91,103 @@ service cloud.firestore {
       allow update, delete: if isOwner(resource.data.userId);
     }
 
-    // First Draft waitlist: anyone may join, nobody may read the list
-    // through the client. Entries are reviewed in the Firebase Console.
+    // First Draft waitlist. Anyone may join or update their own consent
+    // and attribution fields; only the founder may read the list, change
+    // participant status, or delete entries. One document per email
+    // address (document id is a hash of the email), so repeat joins
+    // update the same record instead of duplicating it.
     match /waitlist/{docId} {
-      allow create: if request.resource.data.keys().hasOnly(
-          ['email', 'betaInterest', 'marketingConsent', 'source', 'createdAt'])
+      function validWaitlist(data) {
+        return data.keys().hasOnly(
+            ['email', 'betaInterest', 'marketingConsent', 'source', 'status',
+             'utmSource', 'utmMedium', 'utmCampaign', 'referrer',
+             'createdAt', 'updatedAt'])
+          && data.email is string
+          && data.email.size() >= 3
+          && data.email.size() <= 254
+          && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+          && data.betaInterest is bool
+          && data.marketingConsent is bool
+          && data.source == 'landing'
+          && data.status in ['Waitlisted', 'Applied', 'Accepted', 'Invited',
+                             'Active', 'Completed', 'Withdrawn']
+          && data.utmSource is string && data.utmSource.size() <= 64
+          && data.utmMedium is string && data.utmMedium.size() <= 64
+          && data.utmCampaign is string && data.utmCampaign.size() <= 64
+          && data.referrer is string && data.referrer.size() <= 128;
+      }
+      allow get, list: if isFounder();
+      allow create: if validWaitlist(request.resource.data)
+        && request.resource.data.status == 'Waitlisted'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      // Public repeat-join update: consent and attribution only. Email,
+      // status and registration time can never change this way.
+      allow update: if isFounder()
+        || (validWaitlist(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['betaInterest', 'marketingConsent', 'utmSource',
+                         'utmMedium', 'utmCampaign', 'referrer', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isFounder();
+    }
+
+    // Beta invite codes, one document per code. Anyone holding a code
+    // may fetch that single document to check it; only the founder may
+    // list, create or revoke codes. A signed-in invitee may mark their
+    // own pending code accepted exactly once.
+    match /beta_invites/{code} {
+      allow get: if true;
+      allow list: if isFounder();
+      allow create: if isFounder()
+        && request.resource.data.keys().hasOnly(
+            ['code', 'email', 'status', 'revoked', 'acceptedBy',
+             'acceptedAt', 'createdAt'])
+        && request.resource.data.code == code
         && request.resource.data.email is string
-        && request.resource.data.email.size() >= 3
         && request.resource.data.email.size() <= 254
-        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
-        && request.resource.data.betaInterest is bool
-        && request.resource.data.marketingConsent is bool
-        && request.resource.data.source == 'landing'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.revoked == false
+        && request.resource.data.acceptedBy == ''
+        && request.resource.data.acceptedAt == null
         && request.resource.data.createdAt == request.time;
-      allow read, update, delete: if false;
+      allow update: if isFounder()
+        || (request.auth != null
+          && resource.data.status == 'pending'
+          && resource.data.revoked == false
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.acceptedBy == request.auth.uid
+          && request.resource.data.acceptedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'acceptedBy', 'acceptedAt']));
+      allow delete: if isFounder();
+    }
+
+    // Privacy-safe product analytics. Clients may only create events
+    // from the fixed event list with a small property map; only the
+    // founder may read them. No journal text, letter contents or mood
+    // ratings are ever written here (enforced client-side by an
+    // allowlist sanitiser, and properties are capped here).
+    match /analytics_events/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(
+            ['event', 'sessionId', 'userId', 'props', 'createdAt'])
+        && request.resource.data.event in
+            ['landing_view', 'waitlist_registered', 'account_created',
+             'onboarding_completed', 'first_meaningful_action',
+             'daily_checkin_completed', 'wheel_completed', 'goal_created',
+             'goal_progress_updated', 'vault_used', 'resource_clicked',
+             'returning_user']
+        && request.resource.data.sessionId is string
+        && request.resource.data.sessionId.size() >= 8
+        && request.resource.data.sessionId.size() <= 64
+        && request.resource.data.userId is string
+        && request.resource.data.userId.size() <= 128
+        && request.resource.data.props is map
+        && request.resource.data.props.size() <= 8
+        && request.resource.data.createdAt == request.time;
+      allow get, list: if isFounder();
+      allow update: if false;
+      allow delete: if isFounder();
     }
 
     // Default: deny everything not explicitly allowed
