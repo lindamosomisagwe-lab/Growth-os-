@@ -8,7 +8,7 @@ export default function LandingPage() {
       {/* HEADER */}
       <header className="landing-header">
         <Link to="/" className="landing-logo">
-          Everindraft
+          Ever in Draft
         </Link>
         <Link to="/login" className="landing-signin">
           Sign in
@@ -62,7 +62,7 @@ export default function LandingPage() {
       {/* FOOTER */}
       <footer className="landing-footer">
         <div className="landing-footer-left">
-          © Everindraft
+          © Ever in Draft · Always curious. Never finished.
         </div>
         <div className="landing-footer-right">
           <Link to="/privacy" className="landing-footer-link">

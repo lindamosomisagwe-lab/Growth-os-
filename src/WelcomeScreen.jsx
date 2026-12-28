@@ -39,7 +39,7 @@ const WelcomeScreen = ({ skipAnimation }) => {
         position: 'relative',
         zIndex: 1
       }}>
-        Everindraft
+        Ever in Draft
       </div>
       
       <div style={{

@@ -13,8 +13,8 @@ export default function Sidebar({ activePage, setActivePage, user }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <div className="sidebar-wordmark">Everindraft</div>
-        <div className="sidebar-tagline">your story is being written</div>
+        <div className="sidebar-wordmark">Ever in Draft</div>
+        <div className="sidebar-tagline">Always curious. Never finished.</div>
       </div>
       <nav className="sidebar-nav" aria-label="Primary">
         {DESTINATIONS.map(item => {

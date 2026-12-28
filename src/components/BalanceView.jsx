@@ -106,7 +106,7 @@ export default function BalanceView({ user, setActivePage }) {
 
       <div className="card" style={{ background:'#FFFFFF', border:'1px solid rgba(27,31,29,0.08)', padding:20, marginBottom:16 }} aria-live="polite">
         {loading ? <p style={{margin:0}}>Loading your saved ratings…</p> : average == null ? (
-          <p style={{margin:0}}><strong>Not assessed yet.</strong> Move only the sliders you want to rate. Unrated areas stay unrated; Everindraft will not invent a score.</p>
+          <p style={{margin:0}}><strong>Not assessed yet.</strong> Move only the sliders you want to rate. Unrated areas stay unrated; Ever in Draft will not invent a score.</p>
         ) : (
           <p style={{margin:0}}><strong>Average {average}/10</strong> across {rated} of 8 rated areas. The average is the mean of rated areas only.</p>
         )}

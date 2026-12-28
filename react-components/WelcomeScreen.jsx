@@ -16,7 +16,7 @@ const WelcomeScreen = () => {
       <img 
         src="/logo.svg" 
         className="logo-animate" 
-        alt="Everindraft Logo" 
+        alt="Ever in Draft Logo" 
         style={{
           width: '120px',
           height: 'auto',

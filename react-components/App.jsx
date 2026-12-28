@@ -50,7 +50,7 @@ const App = () => {
           animation: 'fadeIn 0.5s ease-in-out',
           textAlign: 'center'
         }}>
-          <h2 style={{ fontSize: '2rem', marginBottom: '10px' }}>Welcome to Everindraft</h2>
+          <h2 style={{ fontSize: '2rem', marginBottom: '10px' }}>Welcome to Ever in Draft</h2>
           <p style={{ color: 'rgba(245,240,232,0.55)', marginBottom: '30px' }}>
             Create an account to activate your system.
           </p>

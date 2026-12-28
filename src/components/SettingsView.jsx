@@ -353,7 +353,7 @@ export default function SettingsPage({ user }) {
       <SettingsRow icon="📤" title={isExporting ? "Exporting..." : "Export my data"} subtitle="Download everything as JSON" right={<Chevron />} onClick={exportData} />
       <SettingsRow icon="🔒" title="Privacy policy" subtitle="How we handle your data" right={<Chevron />} onClick={() => window.open('/privacy', '_blank')} />
       <SettingsRow icon="📜" title="Terms of service" subtitle="Your rights and our rules" right={<Chevron />} onClick={() => window.open('/terms', '_blank')} />
-      <SettingsRow title="Everindraft" subtitle="Built with care ✦" right={<span style={{color:'var(--text-secondary)',fontSize:'13px'}}>v1.0.0</span>} noHover />
+      <SettingsRow title="Ever in Draft" subtitle="Built with care ✦" right={<span style={{color:'var(--text-secondary)',fontSize:'13px'}}>v1.0.0</span>} noHover />
 
       {/* DANGER ZONE */}
       <SettingsSectionLabel danger>Danger Zone</SettingsSectionLabel>
@@ -377,7 +377,7 @@ export default function SettingsPage({ user }) {
         {showSignOut && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(27,31,29,0.3)', backdropFilter: 'blur(4px)' }}>
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} style={{ background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)', padding: 24, borderRadius: 16, width: '90%', maxWidth: 360, textAlign: 'center', boxShadow: '0 10px 30px rgba(27,31,29,0.08)' }}>
-              <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>Sign out of Everindraft?</h3>
+              <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>Sign out of Ever in Draft?</h3>
               <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
                 <button onClick={() => setShowSignOut(false)} style={{ flex: 1, padding: 12, borderRadius: 10, border: 'none', background: 'rgba(27,31,29,0.05)', color: 'var(--text-primary)', cursor: 'pointer', fontWeight: '500' }}>Cancel</button>
                 <button onClick={() => signOut(auth)} style={{ flex: 1, padding: 12, borderRadius: 10, border: 'none', background: '#C4596A', color: 'white', cursor: 'pointer', fontWeight: '500' }}>Sign out</button>

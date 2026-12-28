@@ -17,7 +17,7 @@ export default function PrivacyPolicyPage() {
           fontSize: '13px', color: 'rgba(232,224,213,0.4)',
           textDecoration: 'none', display: 'block', marginBottom: '40px'
         }}>
-          ← Back to Everindraft
+          ← Back to Ever in Draft
         </Link>
 
         {/* Title */}
@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
         </div>
 
         <PolicySection title="1. Who we are">
-          Everindraft is a personal goal tracking and wellness app.<br/>
+          Ever in Draft is a personal goal tracking and wellness app.<br/>
           Operated by Linda Mosomisagwe, based in Kenya.<br/>
           Contact: everindraft@gmail.com
         </PolicySection>
@@ -90,7 +90,7 @@ export default function PrivacyPolicyPage() {
 
         <PolicySection title="4. How long we keep it">
           We keep your data while your account is active. Deleting your
-          account in Settings deletes the account records Everindraft controls
+          account in Settings deletes the account records Ever in Draft controls
           at that time. Provider backups, where they exist, are handled
           under the provider retention schedule. We do not sell or share
           your mood logs, goals, journal entries, or letters.
@@ -122,14 +122,14 @@ export default function PrivacyPolicyPage() {
             <li><strong>All other countries:</strong> 16 years or older</li>
           </ul>
           <p style={{ margin: 0 }}>
-            If you do not meet the minimum age requirement for your country, you may not use Everindraft. We do not knowingly collect data from users under these age limits. If you believe a child has used Everindraft, contact us immediately.
+            If you do not meet the minimum age requirement for your country, you may not use Ever in Draft. We do not knowingly collect data from users under these age limits. If you believe a child has used Ever in Draft, contact us immediately.
           </p>
         </PolicySection>
 
         <PolicySection title="8. Data security">
           Account data is stored with Firebase (Google Cloud) and protected
           by authentication and owner-only database rules. Data is encrypted
-          in transit. Everindraft does not claim end-to-end encryption: anyone
+          in transit. Ever in Draft does not claim end-to-end encryption: anyone
           with authorised access to the Firebase project could technically
           access stored records, so project access must stay restricted.
         </PolicySection>
