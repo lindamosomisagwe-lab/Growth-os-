@@ -147,7 +147,7 @@ export default function FounderDashboard() {
   };
 
   const shell = (children) => (
-    <div style={{ background: '#EDE5D7', minHeight: '100vh', padding: '32px 20px 64px', fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
+    <div className="eid-founder" style={{ background: '#EDE5D7', minHeight: '100vh', padding: '32px 20px 64px', fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
       <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
           <div>
