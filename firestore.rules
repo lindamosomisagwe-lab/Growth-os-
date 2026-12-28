@@ -125,9 +125,11 @@ service cloud.firestore {
       // status and registration time can never change this way.
       allow update: if isFounder()
         || (validWaitlist(request.resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['betaInterest', 'marketingConsent', 'utmSource',
-                         'utmMedium', 'utmCampaign', 'referrer', 'updatedAt'])
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.source == resource.data.source
+          && request.resource.data.createdAt == resource.data.createdAt
+          && (!('status' in resource.data)
+              || request.resource.data.status == resource.data.status)
           && request.resource.data.updatedAt == request.time);
       allow delete: if isFounder();
     }
