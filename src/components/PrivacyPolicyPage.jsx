@@ -100,6 +100,9 @@ export default function PrivacyPolicyPage() {
         <PolicySection title="5. Who we share it with">
           Firebase (Google) provides authentication and database storage.
           Vercel hosts the app and provides aggregate Vercel Analytics.
+          Buttondown manages our First Draft waitlist and email list, so
+          waitlist email addresses are stored with Buttondown to send
+          waitlist updates and, only if you tick the box, occasional news.
           We never sell your data.<br/>
           <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" style={{ color: '#E56D3D' }}>Google's privacy policy</a>
         </PolicySection>

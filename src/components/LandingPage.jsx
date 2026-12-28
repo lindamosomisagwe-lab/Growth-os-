@@ -51,20 +51,41 @@ export default function LandingPage() {
     }
     setStatus('sending');
     setError('');
-    try {
-      await addDoc(collection(db, 'waitlist'), {
-        email: cleanEmail,
-        betaInterest,
-        marketingConsent,
-        source: 'landing',
-        createdAt: serverTimestamp(),
+    // Joining the First Draft waitlist is the consent for waitlist emails,
+    // so everyone who submits is subscribed in Buttondown (which sends its
+    // own confirmation email). The separate marketing consent checkbox
+    // covers occasional news and is recorded as a tag and in Firestore.
+    const subscribeButtondown = async () => {
+      const body = new URLSearchParams();
+      body.append('email', cleanEmail);
+      body.append('tag', 'first-draft-waitlist');
+      if (betaInterest) body.append('tag', 'beta-interest');
+      if (marketingConsent) body.append('tag', 'occasional-news');
+      await fetch('https://buttondown.com/api/emails/embed-subscribe/everindraft', {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
       });
+    };
+    const saveFirestoreBackup = () => addDoc(collection(db, 'waitlist'), {
+      email: cleanEmail,
+      betaInterest,
+      marketingConsent,
+      source: 'landing',
+      createdAt: serverTimestamp(),
+    });
+    const [buttondownResult, firestoreResult] = await Promise.allSettled([
+      subscribeButtondown(),
+      saveFirestoreBackup(),
+    ]);
+    if (buttondownResult.status === 'fulfilled' || firestoreResult.status === 'fulfilled') {
       setStatus('done');
       setEmail('');
       setBetaInterest(false);
       setMarketingConsent(false);
-    } catch (err) {
-      console.error('Waitlist signup failed:', err);
+    } else {
+      console.error('Waitlist signup failed:', buttondownResult.reason, firestoreResult.reason);
       setStatus('error');
       setError('That did not save. Please try again, or write to everindraft@gmail.com.');
     }
