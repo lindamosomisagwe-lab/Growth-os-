@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
-import { motion, AnimatePresence } from 'framer-motion';
-
-// Mock Views for the React Refactor
 import HomeView from './components/HomeView';
 import BalanceView from './components/BalanceView';
 import GoalsView from './components/GoalsView';
@@ -12,45 +10,67 @@ import ProfileView from './components/ProfileView';
 import SettingsView from './components/SettingsView';
 import LibraryView from './components/LibraryView';
 
-export default function Dashboard({ user }) {
-  const [activePage, setActivePage] = useState('home');
+const ROUTES = {
+  '/today': 'today', '/home': 'today', '/check-in': 'today',
+  '/discover': 'discover', '/balance': 'discover', '/library': 'discover',
+  '/experiments': 'experiments', '/goals': 'experiments',
+  '/archive': 'archive', '/vault': 'archive',
+  '/you': 'you', '/profile': 'you', '/settings': 'you',
+};
+const PATHS = { today:'/today', discover:'/discover', experiments:'/experiments', archive:'/archive', you:'/you',
+  home:'/today', balance:'/discover', library:'/discover', goals:'/experiments', vault:'/archive', profile:'/you', settings:'/you' };
 
-  // Page switcher
-  const renderPage = () => {
+function SubNav({ options, value, onChange, label }) {
+  return (
+    <div className="sub-nav" role="tablist" aria-label={label}>
+      {options.map(o => (
+        <button key={o.id} type="button" role="tab" aria-selected={value===o.id}
+          className={value===o.id ? 'sub-nav-btn active' : 'sub-nav-btn'}
+          onClick={() => onChange(o.id)}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+export default function Dashboard({ user }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activePage = ROUTES[location.pathname] || 'today';
+  const initialDiscover = location.pathname === '/library' ? 'library' : 'balance';
+  const initialYou = location.pathname === '/settings' ? 'settings' : 'profile';
+  const [discoverTab, setDiscoverTab] = useState(initialDiscover);
+  const [youTab, setYouTab] = useState(initialYou);
+  const [todayTab, setTodayTab] = useState('focus');
+
+  const setActivePage = (page) => navigate(PATHS[page] || '/today');
+
+  const page = useMemo(() => {
     switch (activePage) {
-      case 'home':    return <HomeView user={user} setActivePage={setActivePage} />;
-      case 'balance': return <BalanceView setActivePage={setActivePage} />;
-      case 'goals':   return <GoalsView user={user} setActivePage={setActivePage} />;
-      case 'today':   return <DailyLog user={user} />;
-      case 'library': return <LibraryView />;
-      case 'vault':   return <VaultView user={user} />;
-      case 'profile': return <ProfileView user={user} />;
-      case 'settings': return <SettingsView user={user} />;
-      default:        return <HomeView user={user} />;
+      case 'discover': return <>
+        <SubNav label="Discover" value={discoverTab} onChange={setDiscoverTab}
+          options={[{id:'balance',label:'Wheel of Life'},{id:'library',label:'Library'}]} />
+        {discoverTab === 'library' ? <LibraryView /> : <BalanceView user={user} setActivePage={setActivePage} />}
+      </>;
+      case 'experiments': return <GoalsView user={user} setActivePage={setActivePage} />;
+      case 'archive': return <VaultView user={user} />;
+      case 'you': return <>
+        <SubNav label="You" value={youTab} onChange={setYouTab}
+          options={[{id:'profile',label:'Profile'},{id:'settings',label:'Settings'}]} />
+        {youTab === 'settings' ? <SettingsView user={user} /> : <ProfileView user={user} />}
+      </>;
+      case 'today':
+      default: return <>
+        <SubNav label="Today" value={todayTab} onChange={setTodayTab}
+          options={[{id:'focus',label:'Focus'},{id:'checkin',label:'Check-in'}]} />
+        {todayTab === 'checkin' ? <DailyLog user={user} /> : <HomeView user={user} setActivePage={setActivePage} />}
+      </>;
     }
-  };
+  }, [activePage, discoverTab, youTab, todayTab, user]);
 
   return (
-    <div 
-      className="app-shell"
-      style={{ background: 'var(--bg-app)' }}
-    >
+    <div className="app-shell" style={{ background: 'var(--bg-app)' }}>
       <Sidebar activePage={activePage} setActivePage={setActivePage} user={user} />
-      
-      <main className="main-scroll" style={{ position: 'relative' }}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activePage}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            style={{ width: '100%' }}
-          >
-            {renderPage()}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+      <main className="main-scroll" style={{ position: 'relative' }}>{page}</main>
     </div>
   );
 }

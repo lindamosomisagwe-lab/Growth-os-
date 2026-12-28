@@ -1,4 +1,5 @@
-// Self-contained Mock Firebase Implementation for Offline-compatible Verification
+// Local-development-only mock. Production builds always use real Firebase.
+// Passwords are hashed before storage; this is still not a production auth system.
 
 // --- Mock Database Helper ---
 const getMockDB = () => {
@@ -46,6 +47,11 @@ const saveMockUsers = (users) => {
 };
 
 const authListeners = new Set();
+const hashPassword = async (password) => {
+  const bytes = new TextEncoder().encode(`chapter-local-dev:${password}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2,'0')).join('');
+};
 
 const notifyAuthState = (user) => {
   for (const listener of authListeners) {
@@ -96,7 +102,7 @@ export const createUserWithEmailAndPassword = async (authObj, email, password) =
   
   users[normalizedEmail] = {
     ...user,
-    password
+    passwordHash: await hashPassword(password)
   };
   saveMockUsers(users);
   
@@ -116,14 +122,22 @@ export const signInWithEmailAndPassword = async (authObj, email, password) => {
     throw error;
   }
   
-  if (registeredUser.password !== password) {
+  const passwordOk = registeredUser.passwordHash
+    ? registeredUser.passwordHash === await hashPassword(password)
+    : registeredUser.password === password; // legacy local-dev records only
+  if (!passwordOk) {
     const error = new Error("The password is invalid or the user does not have a password.");
     error.code = "auth/wrong-password";
     throw error;
   }
   
-  const { password: _, ...user } = registeredUser;
-  
+  if (registeredUser.password) {
+    registeredUser.passwordHash = await hashPassword(password);
+    delete registeredUser.password;
+    users[normalizedEmail] = registeredUser;
+    saveMockUsers(users);
+  }
+  const { password: _pw, passwordHash: _hash, ...user } = registeredUser;
   saveMockUser(user);
   notifyAuthState(user);
   return { user };
@@ -141,13 +155,13 @@ export const signInWithPopup = async (authObj, provider) => {
       displayName: 'Google Explorer',
       photoURL: 'https://lh3.googleusercontent.com/a/default-user=s96-c',
       metadata: { creationTime: new Date().toUTCString() },
-      password: 'mock_google_password'
+      passwordHash: 'local-dev-google'
     };
     users[email] = googleUser;
     saveMockUsers(users);
   }
   
-  const { password: _, ...user } = googleUser;
+  const { password: _pw, passwordHash: _hash, ...user } = googleUser;
   saveMockUser(user);
   notifyAuthState(user);
   return { user };
@@ -169,9 +183,15 @@ export const updateProfile = async (user, profileData) => {
 };
 
 export const deleteUser = async (user) => {
+  const users = getMockUsers();
+  if (user?.email) delete users[user.email.toLowerCase()];
+  saveMockUsers(users);
   saveMockUser(null);
   notifyAuthState(null);
 };
+export class EmailAuthProvider { static credential(email, password) { return { email, password }; } }
+export const reauthenticateWithCredential = async () => ({});
+export const reauthenticateWithPopup = async () => ({});
 
 export class GoogleAuthProvider {}
 
@@ -184,8 +204,8 @@ export const doc = (dbObj, colName, ...idParts) => {
   return { colName, id, path: `${colName}/${id}` };
 };
 
-export const collection = (dbObj, colName) => {
-  return { colName };
+export const collection = (dbObj, ...parts) => {
+  return { colName: parts.join('/') };
 };
 
 export const getDoc = async (docRef) => {
@@ -243,14 +263,16 @@ export const deleteDoc = async (docRef) => {
 
 export const getDocs = async (queryRef) => {
   const dbData = getMockDB();
-  const colName = queryRef.colName;
+  const [colName, ...rest] = queryRef.colName.split('/');
+  const prefix = rest.length ? rest.join('/') + '/' : '';
   const colData = dbData[colName] || {};
-  
-  let docs = Object.keys(colData).map(id => ({
-    id,
-    data: () => JSON.parse(JSON.stringify(colData[id])),
-    ref: { colName, id }
-  }));
+  let docs = Object.keys(colData)
+    .filter(id => !prefix || id.startsWith(prefix))
+    .map(id => ({
+      id: prefix ? id.slice(prefix.length) : id,
+      data: () => JSON.parse(JSON.stringify(colData[id])),
+      ref: { colName, id }
+    }));
 
   // Apply filters
   if (queryRef.filters) {

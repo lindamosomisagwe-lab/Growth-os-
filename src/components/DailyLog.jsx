@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { db } from "../firebase-config";
-import { collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, getDoc, setDoc } from "firebase/firestore";
+import { localDateKey, streakFromDateKeys } from "../lib/progress";
 
 // Handle both real Firestore Timestamps and mock ISO strings
 const parseDate = (val) => {
@@ -68,21 +69,43 @@ export default function DailyLog({ user }) {
     }
   };
 
+  const hasContent = Boolean(mood || win.trim() || intention.trim() || note.trim());
   const handleSave = async () => {
-    if (!mood || !user) return;
+    if (!hasContent || !user) return;
     setIsSaving(true);
     try {
       await addDoc(collection(db, "daily_logs"), {
         userId: user.uid,
-        mood,
+        mood: mood || null,
         win: win.trim(),
         intention: intention.trim(),
         hydration: showMore ? hydration : 0,
         sleep: showMore ? sleep : null,
         energy: showMore ? energy : null,
         note: showMore ? note.trim() : "",
+        localDateKey: localDateKey(),
         createdAt: serverTimestamp(),
       });
+      // Update cumulative progress and the local-date streak. Existing
+      // mood data is preserved; mood itself is optional.
+      try {
+        const progressRef = doc(db, "user_progress", user.uid);
+        const [progressSnap, allLogsSnap] = await Promise.all([
+          getDoc(progressRef),
+          getDocs(query(collection(db, "daily_logs"), where("userId", "==", user.uid))),
+        ]);
+        const keys = allLogsSnap.docs.map(d => d.data().localDateKey).filter(Boolean);
+        if (!keys.includes(localDateKey())) keys.push(localDateKey());
+        const prev = progressSnap.exists() ? progressSnap.data() : {};
+        await setDoc(progressRef, {
+          ...prev,
+          streakDays: streakFromDateKeys(keys),
+          lastActiveDate: localDateKey(),
+          totalCheckIns: Math.max(prev.totalCheckIns || 0, keys.length),
+        }, { merge: true });
+      } catch (progressErr) {
+        console.error("Check-in saved, progress update failed:", progressErr);
+      }
       // Reset
       setMood(""); setWin(""); setIntention("");
       setShowMore(false); setHydration(0); setSleep(7); setEnergy(5); setNote("");
@@ -135,7 +158,7 @@ export default function DailyLog({ user }) {
               color: "#2E7D32", fontWeight: 600, display: "flex", alignItems: "center", gap: "8px"
             }}
           >
-            ✓ Entry saved! Keep the streak going.
+            ✓ Entry saved. Your progress is kept even after a missed day.
           </motion.div>
         )}
       </AnimatePresence>
@@ -156,7 +179,7 @@ export default function DailyLog({ user }) {
         {/* Mood */}
         <section style={{ marginBottom: "24px" }}>
           <h3 style={{ fontSize: "15px", fontWeight: 600, color: "#1B1D1D", margin: "0 0 12px 0" }}>
-            How is today going?
+            How is today going? <span style={{fontWeight:400,color:"var(--text-secondary)",fontSize:"12px"}}>(optional, tap again to clear)</span>
           </h3>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             {moods.map(m => {
@@ -164,7 +187,7 @@ export default function DailyLog({ user }) {
               return (
                 <button
                   key={m.id}
-                  onClick={() => setMood(m.id)}
+                  onClick={() => setMood(active ? "" : m.id)} aria-pressed={active}
                   style={{
                     flex: 1, minWidth: "80px",
                     padding: "12px 6px",
@@ -309,13 +332,13 @@ export default function DailyLog({ user }) {
         {/* Save button */}
         <button
           onClick={handleSave}
-          disabled={!mood || isSaving}
+          disabled={!hasContent || isSaving}
           style={{
             width: "100%", marginTop: "20px", padding: "13px",
-            background: mood ? "#1B1D1D" : "rgba(27,31,29,0.1)",
-            color: mood ? "#FFFFFF" : "rgba(27,31,29,0.3)",
+            background: hasContent ? "#1B1D1D" : "rgba(27,31,29,0.1)",
+            color: hasContent ? "#FFFFFF" : "rgba(27,31,29,0.3)",
             border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: 700,
-            cursor: mood ? "pointer" : "not-allowed",
+            cursor: hasContent ? "pointer" : "not-allowed",
             transition: "all 0.2s ease",
           }}
         >
@@ -339,11 +362,11 @@ export default function DailyLog({ user }) {
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {logs.map(log => {
               const isExpanded = expandedLogId === log.id;
-              const logMood = moods.find(m => m.id === log.mood) || moods[2];
+              const logMood = moods.find(m => m.id === log.mood) || { emoji: "📓", label: "Check-in" };
               return (
                 <div
                   key={log.id}
-                  onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
+                  role="button" tabIndex={0} aria-expanded={isExpanded} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setExpandedLogId(isExpanded?null:log.id);}}} onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
                   style={{
                     padding: "16px 20px", cursor: "pointer",
                     background: "#FFFFFF",

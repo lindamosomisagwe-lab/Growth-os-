@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { RESOURCES, DIMENSION_META, getResourcesForDimension } from '../data/resources';
+import { coverUrlWithFallback, isBlankCover } from '../lib/progress';
 
 const TYPE_LABELS = {
   book: { label: 'Book', icon: '📚' },
@@ -9,17 +10,24 @@ const TYPE_LABELS = {
 };
 
 function BookCard({ resource }) {
+  const [coverFailed, setCoverFailed] = useState(false);
   return (
     <div className="resource-card resource-card--book">
       <div className="resource-book-cover">
-        <img
-          src={resource.coverImageUrl}
-          alt={resource.title}
-          onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
-        />
-        <div className="resource-book-cover-fallback" style={{ display: 'none' }}>
-          <span>📚</span>
-        </div>
+        {!coverFailed ? (
+          <img
+            src={coverUrlWithFallback(resource.coverImageUrl)}
+            alt={`Cover of ${resource.title}`}
+            loading="lazy"
+            onError={() => setCoverFailed(true)}
+            onLoad={(e) => { if (isBlankCover(e.target)) setCoverFailed(true); }}
+          />
+        ) : (
+          <div className="resource-book-cover-fallback" role="img" aria-label={`No cover available for ${resource.title}`}>
+            <span aria-hidden="true">📚</span>
+            <span>{resource.title}</span>
+          </div>
+        )}
       </div>
       <div className="resource-card-body">
         <span className="resource-type-badge resource-type-badge--book">Book</span>

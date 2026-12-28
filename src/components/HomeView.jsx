@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../firebase-config';
-import { collection, query, where, orderBy, limit, getDocs, doc, getDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+import { normalizeRatings, wheelAverage, ratedCount } from '../lib/wheel';
+import { localDateKey, streakFromDateKeys } from '../lib/progress';
 
 export default function HomeView({ user, setActivePage }) {
   const [loading, setLoading] = useState(true);
@@ -9,52 +11,47 @@ export default function HomeView({ user, setActivePage }) {
   const [activeGoal, setActiveGoal] = useState(null);
   const [streakDays, setStreakDays] = useState(0);
   const [nextVaultLetter, setNextVaultLetter] = useState(null);
+  const [balanceAverage, setBalanceAverage] = useState(null);
+  const [balanceRated, setBalanceRated] = useState(0);
 
   useEffect(() => {
     if (!user) return;
 
     const fetchData = async () => {
       try {
-        // 1. Fetch User Progress (for Streak)
-        const progressSnap = await getDoc(doc(db, 'user_progress', user.uid));
-        if (progressSnap.exists()) {
-          setStreakDays(progressSnap.data().streakDays || 0);
-        }
+        // Streak is derived from actual check-in local dates, so missed
+        // days pause it without erasing cumulative progress.
+        const logSnap = await getDocs(query(collection(db, 'daily_logs'), where('userId', '==', user.uid)));
+        const logKeys = logSnap.docs.map(d => {
+          const data = d.data();
+          if (data.localDateKey) return data.localDateKey;
+          const created = data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt);
+          return Number.isNaN(created.getTime()) ? null : localDateKey(created);
+        });
+        const derivedStreak = streakFromDateKeys(logKeys);
+        setStreakDays(derivedStreak);
 
-        // 2. Fetch recent moods for greeting
-        let moodAvg = 0;
-        const moodSnap = await getDocs(query(collection(db, 'mood_logs'), where('userId', '==', user.uid)));
-        if (!moodSnap.empty) {
-          const moodDocs = moodSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-          moodDocs.sort((a, b) => {
-            const aTime = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
-            const bTime = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
-            return bTime - aTime;
-          });
-          const recentMoods = moodDocs.slice(0, 3);
-          const moods = recentMoods.map(d => d.score); // assuming 1-10 scale
-          moodAvg = moods.reduce((a, b) => a + b, 0) / moods.length;
-        }
-
-        // Generate greeting
         const hour = new Date().getHours();
         const timeOfDay = hour < 12 ? 'MORNING' : hour < 18 ? 'AFTERNOON' : 'EVENING';
         const name = user.displayName ? user.displayName.split(' ')[0].toUpperCase() : 'TRAVELER';
-        
-        if (moodSnap.docs.length >= 3 && moodAvg <= 4) {
-          setGreeting("HEY. HOPE TODAY'S A BIT KINDER TO YOU.");
-        } else if (streakDays >= 7 && moodAvg >= 7) {
-          setGreeting("YOU'RE ON A ROLL. KEEP THIS GOING.");
-        } else {
-          setGreeting(`GOOD ${timeOfDay}, ${name}`);
-        }
+        setGreeting(derivedStreak >= 7 ? "YOU'RE ON A ROLL. KEEP THIS GOING." : `GOOD ${timeOfDay}, ${name}`);
 
-        // 3. Fetch active goal
-        const goalSnap = await getDocs(query(collection(db, 'goals'), where('userId', '==', user.uid), where('status', '==', 'active'), limit(1)));
-        if (!goalSnap.empty) {
-          setActiveGoal({ id: goalSnap.docs[0].id, ...goalSnap.docs[0].data() });
-        } else {
-          setActiveGoal(null); // No active goals
+        // Active personal goal, including the legacy onboarding status.
+        const goalSnap = await getDocs(query(collection(db, 'goals'), where('userId', '==', user.uid)));
+        const activeGoals = goalSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(g => ['active', 'in-progress'].includes(g.status || 'active'));
+        setActiveGoal(activeGoals[0] || null);
+
+        // Same saved Wheel of Life snapshot Balance uses.
+        const wheelSnap = await getDocs(query(collection(db, 'wheel_scores'), where('userId', '==', user.uid)));
+        const wheelDocs = wheelSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const time = (d) => d.createdAt?.toDate ? d.createdAt.toDate().getTime() : (Date.parse(d.createdAt) || 0);
+        wheelDocs.sort((a,b) => time(b)-time(a));
+        if (wheelDocs[0]) {
+          const ratings = normalizeRatings(wheelDocs[0].ratings || wheelDocs[0].scores || {});
+          setBalanceAverage(wheelAverage(ratings));
+          setBalanceRated(ratedCount(ratings));
         }
 
         // 4. Fetch next vault letter
@@ -79,7 +76,7 @@ export default function HomeView({ user, setActivePage }) {
     };
 
     fetchData();
-  }, [user, streakDays]);
+  }, [user]);
 
   if (loading) {
     return (
@@ -165,15 +162,16 @@ export default function HomeView({ user, setActivePage }) {
                 whileHover={{ filter: 'brightness(1.1)' }}
                 whileTap={{ scale: 0.98 }}
                 style={{ flex: 1 }}
+                onClick={() => setActivePage('experiments')}
               >
-                ✓ Complete for today
+                Open goal
               </motion.button>
               <div style={{ 
                 display: 'flex', alignItems: 'center', justifyContent: 'center', 
                 padding: '0 20px', background: 'rgba(27,31,29,0.04)', borderRadius: '12px',
                 color: 'var(--text-secondary)', fontWeight: 700, fontSize: '14px'
               }}>
-                +15 XP
+                Next action
               </div>
             </div>
           </>
@@ -186,7 +184,7 @@ export default function HomeView({ user, setActivePage }) {
               whileHover={{ filter: 'brightness(1.1)' }} 
               whileTap={{ scale: 0.98 }} 
               style={{ padding: '12px 24px' }}
-              onClick={() => setActivePage('goals')}
+              onClick={() => setActivePage('experiments')}
             >
               Go to goals
             </motion.button>
@@ -201,7 +199,7 @@ export default function HomeView({ user, setActivePage }) {
         transition={{ delay: 0.2 }}
         whileHover={{ y: -2, backgroundColor: 'rgba(27,31,29,0.04)' }}
         whileTap={{ scale: 0.99 }}
-        onClick={() => setActivePage('today')}
+        role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActivePage('today');}}} onClick={() => setActivePage('today')}
         style={{
           background: '#FFFFFF',
           borderRadius: 'var(--radius-card, 12px)',
@@ -220,7 +218,7 @@ export default function HomeView({ user, setActivePage }) {
           {streakDays} DAY STREAK
         </div>
         <div style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-          — You're building momentum.
+          — Check in when you can. Missed days do not erase your progress.
         </div>
       </motion.div>
 
@@ -234,13 +232,13 @@ export default function HomeView({ user, setActivePage }) {
           transition={{ delay: 0.3 }} 
           className="card" 
           style={{ padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', cursor: 'pointer', opacity: 1, background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)' }}
-          onClick={() => setActivePage('balance')}
+          onClick={() => setActivePage('discover')}
         >
           <div style={{ width: 64, height: 64, borderRadius: '50%', border: '4px solid rgba(27,31,29,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: 700, color: '#1B1D1D', marginBottom: '16px' }}>
-            7.2
+            {balanceAverage ?? '—'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, marginBottom: '4px' }}>Balance</div>
-          <div style={{ fontSize: '15px', color: '#1B1D1D', fontWeight: 500 }}>Wheel of Life</div>
+          <div style={{ fontSize: '15px', color: '#1B1D1D', fontWeight: 500 }}>{balanceAverage == null ? 'Not assessed yet' : `Wheel of Life · ${balanceRated}/8 rated`}</div>
         </motion.div>
 
         {/* Vault Countdown */}
@@ -250,7 +248,7 @@ export default function HomeView({ user, setActivePage }) {
           transition={{ delay: 0.4 }} 
           className="card" 
           style={{ padding: '24px', borderLeft: '4px solid var(--rose)', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: 1, background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)', borderLeftWidth: '4px', borderLeftColor: 'var(--rose)' }}
-          onClick={() => setActivePage('vault')}
+          onClick={() => setActivePage('archive')}
         >
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, marginBottom: '16px' }}>💌 A letter from your past self</div>
           {vaultDays !== null && vaultDays > 0 ? (

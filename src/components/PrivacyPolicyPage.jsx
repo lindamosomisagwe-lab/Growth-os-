@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
           fontSize: '13px', color: 'rgba(232,224,213,0.35)',
           marginBottom: '48px'
         }}>
-          Last updated June 2026
+          Last updated 27 December 2026
         </div>
 
         {/* Short version callout */}
@@ -55,9 +55,10 @@ export default function PrivacyPolicyPage() {
             fontSize: '14px', color: 'rgba(232,224,213,0.75)',
             lineHeight: '1.65'
           }}>
-            We collect only what we need. We never sell your data.
-            Your mood logs are private and encrypted.
-            You can delete everything at any time.
+            We collect only what we need and never sell your data.
+            Mood is optional. Your journal entries and letters are not
+            shared with coaches or sent to analytics. You can export or
+            delete your account data from Settings.
           </div>
         </div>
 
@@ -74,7 +75,7 @@ export default function PrivacyPolicyPage() {
             <li style={{ marginBottom: '8px' }}><strong>Wheel of Life scores:</strong> self-reported ratings across 8 life dimensions</li>
             <li style={{ marginBottom: '8px' }}><strong>Goals and tasks:</strong> your personal goal titles and descriptions</li>
             <li style={{ marginBottom: '8px' }}><strong>Vault letters:</strong> private letters you write to your future self</li>
-            <li><strong>Usage data:</strong> login times, feature usage (no personal content)</li>
+            <li><strong>Usage data:</strong> aggregate page and performance analytics from Vercel Analytics. Journal text, letters and mood ratings are not sent to analytics.</li>
           </ul>
         </PolicySection>
 
@@ -88,14 +89,17 @@ export default function PrivacyPolicyPage() {
         </PolicySection>
 
         <PolicySection title="4. How long we keep it">
-          We keep your data while your account is active.
-          If you delete your account, all personal data is deleted within 30 days.
-          We do not sell or share your mood logs, goals, or personal content.
+          We keep your data while your account is active. Deleting your
+          account in Settings deletes the account records Chapter controls
+          at that time. Provider backups, where they exist, are handled
+          under the provider retention schedule. We do not sell or share
+          your mood logs, goals, journal entries, or letters.
         </PolicySection>
 
         <PolicySection title="5. Who we share it with">
-          Firebase (Google) — our secure database and authentication provider.
-          No other third parties. We never sell your data.<br/>
+          Firebase (Google) provides authentication and database storage.
+          Vercel hosts the app and provides aggregate Vercel Analytics.
+          We never sell your data.<br/>
           <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" style={{ color: '#FF6B35' }}>Google's privacy policy</a>
         </PolicySection>
 
@@ -123,10 +127,11 @@ export default function PrivacyPolicyPage() {
         </PolicySection>
 
         <PolicySection title="8. Data security">
-          All data is stored on Firebase (Google Cloud), encrypted at rest and
-          in transit. We use industry-standard security practices.
-          In the event of a data breach affecting your personal data, we will
-          notify you and the ICO within 72 hours.
+          Account data is stored with Firebase (Google Cloud) and protected
+          by authentication and owner-only database rules. Data is encrypted
+          in transit. Chapter does not claim end-to-end encryption: anyone
+          with authorised access to the Firebase project could technically
+          access stored records, so project access must stay restricted.
         </PolicySection>
 
         <PolicySection title="9. Changes to this policy">

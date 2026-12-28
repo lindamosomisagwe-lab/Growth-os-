@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { pageCard } from '../lib/animations';
-import { auth } from '../firebase-config';
+import { auth, db } from '../firebase-config';
+import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+import { localDateKey, streakFromDateKeys } from '../lib/progress';
 import { updateProfile } from 'firebase/auth';
 
 function AnimatedXP({ value }) {
@@ -36,6 +38,9 @@ export default function ProfileView({ user }) {
   const [isEditingName, setIsEditingName] = useState(false);
   const [displayName, setDisplayName] = useState(user?.displayName || 'Traveler');
   const [selectedAvatar, setSelectedAvatar] = useState(user?.photoURL || '');
+  const [stats, setStats] = useState({ streak: 0, xp: 0, goals: 0, daysLogged: 0 });
+  const [statsLoaded, setStatsLoaded] = useState(false);
+  React.useEffect(() => { if (!user) return; (async () => { try { const [progressSnap, goalsSnap, logsSnap] = await Promise.all([getDoc(doc(db,'user_progress',user.uid)), getDocs(query(collection(db,'goals'),where('userId','==',user.uid))), getDocs(query(collection(db,'daily_logs'),where('userId','==',user.uid)))]); const progress = progressSnap.exists() ? progressSnap.data() : {}; const keys = [...new Set(logsSnap.docs.map(d=>{const data=d.data(); if(data.localDateKey) return data.localDateKey; const c=data.createdAt?.toDate?data.createdAt.toDate():new Date(data.createdAt); return Number.isNaN(c.getTime())?null:localDateKey(c);}).filter(Boolean))]; setStats({ streak: streakFromDateKeys(keys), xp: progress.totalXp || 0, goals: goalsSnap.docs.filter(d=>['completed','complete','done'].includes(d.data().status)).length, daysLogged: keys.length }); } catch(e){ console.error('Failed to load profile stats:',e); } finally { setStatsLoaded(true); } })(); }, [user]);
 
   const characters = [
     { id: 'wizard', emoji: '🧙‍♂️', label: 'Wizard' },
@@ -67,24 +72,19 @@ export default function ProfileView({ user }) {
     }
   };
 
-  const stats = {
-    streak: 12,
-    xp: 1240,
-    goals: 4,
-    daysLogged: 14
-  };
-
-  const currentChapterXP = 1240;
-  const nextChapterXP = 2000;
+  const currentChapterXP = stats.xp;
+  const nextChapterXP = [2000,5000,10000].find(v=>stats.xp < v) || 10000;
   const progressPercent = Math.min((currentChapterXP / nextChapterXP) * 100, 100);
+  const memberSince = user?.metadata?.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString('en-US',{month:'long',year:'numeric'}) : 'date unavailable';
 
   const chapters = [
-    { name: 'The Beginning', emoji: '🌱', xpRequired: 0, status: 'current', desc: 'Access to goals map & daily mood logs.' },
-    { name: 'Finding Your Footing', emoji: '🌿', xpRequired: 2000, status: 'locked', desc: 'Unlocks Time Vault & letters to your future self.' },
-    { name: 'Building Momentum', emoji: '🔥', xpRequired: 5000, status: 'locked', desc: 'Unlocks AI goal architect & habit-building guides.' },
-    { name: 'The Architect', emoji: '🏛️', xpRequired: 10000, status: 'locked', desc: 'Unlocks analytics reports & custom UI theme templates.' }
+    { name: 'The Beginning', emoji: '🌱', xpRequired: 0, status: 'current', desc: 'Goals, check-ins and your archive are available from the start.' },
+    { name: 'Finding Your Footing', emoji: '🌿', xpRequired: 2000, status: 'locked', desc: 'Time Vault and letters stay available; XP never gates your own archive.' },
+    { name: 'Building Momentum', emoji: '🔥', xpRequired: 5000, status: 'locked', desc: 'A progress marker only. No feature is withheld behind XP.' },
+    { name: 'The Architect', emoji: '🏛️', xpRequired: 10000, status: 'locked', desc: 'A progress marker only. Your data remains accessible.' }
   ];
 
+  chapters.forEach(ch => { ch.status = stats.xp >= ch.xpRequired ? (ch.xpRequired === Math.max(...chapters.filter(c=>stats.xp>=c.xpRequired).map(c=>c.xpRequired)) ? 'current' : 'unlocked') : 'locked'; });
   const initial = displayName.charAt(0).toUpperCase();
   const hasPhoto = user?.photoURL;
   const isUrl = (str) => str && (str.startsWith('http') || str.startsWith('/'));
@@ -151,9 +151,9 @@ export default function ProfileView({ user }) {
               {user?.email || 'No email associated'}
             </div>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Member since June 2026</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Member since {memberSince}</span>
               <span style={{ background: '#E6ECE8', color: '#607A66', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 600, border: '1px solid rgba(96,122,102,0.2)' }}>
-                🌱 Chapter 1: The Beginning
+                🌱 {chapters.find(c=>c.status==='current')?.name || 'The Beginning'}
               </span>
             </div>
           </div>
@@ -230,7 +230,7 @@ export default function ProfileView({ user }) {
           
           <div style={{ marginBottom: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'flex-end' }}>
-              <span style={{ fontSize: '16px', fontWeight: 600, color: '#1B1D1D' }}>🌱 The Beginning</span>
+              <span style={{ fontSize: '16px', fontWeight: 600, color: '#1B1D1D' }}>🌱 {chapters.find(c=>c.status==='current')?.name || 'The Beginning'}</span>
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
                 <strong style={{ color: '#1B1D1D' }}>{currentChapterXP}</strong> / {nextChapterXP} XP
               </span>
