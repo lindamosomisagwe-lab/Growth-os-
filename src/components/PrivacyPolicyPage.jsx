@@ -75,8 +75,9 @@ export default function PrivacyPolicyPage() {
             <li style={{ marginBottom: '8px' }}><strong>Wheel of Life scores:</strong> self-reported ratings across 8 life dimensions</li>
             <li style={{ marginBottom: '8px' }}><strong>Goals and tasks:</strong> your personal goal titles and descriptions</li>
             <li style={{ marginBottom: '8px' }}><strong>Vault letters:</strong> private letters you write to your future self</li>
-            <li style={{ marginBottom: '8px' }}><strong>Waitlist data:</strong> email address, optional beta interest and marketing consent choice, when you join the First Draft waitlist</li>
-            <li><strong>Usage data:</strong> aggregate page and performance analytics from Vercel Analytics. Journal text, letters and mood ratings are not sent to analytics.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Waitlist data:</strong> email address, optional beta interest and marketing consent choice, signup time, participant status, and campaign tags (such as utm_source) or referring site when you arrive from a shared link, when you join the First Draft waitlist</li>
+            <li style={{ marginBottom: '8px' }}><strong>Beta invitations:</strong> invite codes and whether they were accepted, so private beta places can be managed and revoked</li>
+            <li><strong>Usage data:</strong> aggregate page and performance analytics from Vercel Analytics, plus privacy-safe product events we record ourselves (for example that a check-in or goal was completed, never what it said). Journal text, letters and mood ratings are not sent to analytics.</li>
           </ul>
         </PolicySection>
 

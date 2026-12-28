@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { db } from "../firebase-config";
 import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, getDoc, setDoc } from "firebase/firestore";
 import { localDateKey, streakFromDateKeys } from "../lib/progress";
+import { track } from "../lib/analytics";
 
 // Handle both real Firestore Timestamps and mock ISO strings
 const parseDate = (val) => {
@@ -86,6 +87,7 @@ export default function DailyLog({ user }) {
         localDateKey: localDateKey(),
         createdAt: serverTimestamp(),
       });
+      track('daily_checkin_completed', { via: 'daily_log' });
       // Update cumulative progress and the local-date streak. Existing
       // mood data is preserved; mood itself is optional.
       try {

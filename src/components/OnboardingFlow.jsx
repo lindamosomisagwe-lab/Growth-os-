@@ -4,6 +4,8 @@ import { auth, db } from '../firebase-config';
 import { signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp, collection, addDoc } from 'firebase/firestore';
 import { Eye, EyeOff } from 'lucide-react';
+import { checkInvite, INVITE_MESSAGES, redeemInvite, bypassesInvite } from '../lib/invites';
+import { track } from '../lib/analytics';
 
 export default function OnboardingFlow({ onComplete }) {
   // Step state:
@@ -29,6 +31,7 @@ export default function OnboardingFlow({ onComplete }) {
   const [isLogin, setIsLogin] = useState(false);
   const [authError, setAuthError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [inviteCode, setInviteCode] = useState('');
 
   // Auto-advance Splash Screen 1
   useEffect(() => {
@@ -110,19 +113,39 @@ export default function OnboardingFlow({ onComplete }) {
     }
   };
 
+  // Private beta gate for accounts created or first seen here. Founder
+  // accounts and already-onboarded participants pass without a code.
+  const ensureBetaAccess = async (user) => {
+    if (bypassesInvite(user)) return true;
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    const data = snap.exists() ? snap.data() : {};
+    if (data.betaAccess === true || data.onboardingComplete === true) return true;
+    const result = await checkInvite(inviteCode);
+    if (!result.ok) {
+      setAuthError(INVITE_MESSAGES[result.reason] || INVITE_MESSAGES.invalid);
+      return false;
+    }
+    await redeemInvite(result.code, user);
+    return true;
+  };
+
   const handleGoogleAuth = async () => {
     setAuthError('');
     setIsLoggingIn(true);
     try {
       const provider = new GoogleAuthProvider();
+      try { sessionStorage.setItem('eid_beta_pending', '1'); } catch { /* ignore */ }
       const result = await signInWithPopup(auth, provider);
       const userSnap = await getDoc(doc(db, 'users', result.user.uid));
       const isFullyOnboarded = userSnap.exists() && userSnap.data().onboardingComplete === true;
-      
+
       if (isFullyOnboarded) {
         onComplete();
-      } else {
+      } else if (await ensureBetaAccess(result.user)) {
+        const isNew = result.user.metadata.creationTime === result.user.metadata.lastSignInTime;
+        if (isNew) track('account_created', { via: 'onboarding' });
         await saveOnboardingData(result.user);
+        track('onboarding_completed');
         setStep(7);
       }
     } catch (err) {
@@ -137,21 +160,35 @@ export default function OnboardingFlow({ onComplete }) {
     setAuthError('');
     setIsLoggingIn(true);
     try {
+      try { sessionStorage.setItem('eid_beta_pending', '1'); } catch { /* ignore */ }
       if (isLogin) {
         const result = await signInWithEmailAndPassword(auth, email, password);
         const userSnap = await getDoc(doc(db, 'users', result.user.uid));
         const isFullyOnboarded = userSnap.exists() && userSnap.data().onboardingComplete === true;
-        
+
         if (isFullyOnboarded) {
           onComplete();
-        } else {
+        } else if (await ensureBetaAccess(result.user)) {
           await saveOnboardingData(result.user);
+          track('onboarding_completed');
           setStep(7);
         }
       } else {
+        if (inviteCode.trim()) {
+          const check = await checkInvite(inviteCode);
+          if (!check.ok) {
+            setAuthError(INVITE_MESSAGES[check.reason] || INVITE_MESSAGES.invalid);
+            setIsLoggingIn(false);
+            return;
+          }
+        }
         const result = await createUserWithEmailAndPassword(auth, email, password);
-        await saveOnboardingData(result.user);
-        setStep(7);
+        if (await ensureBetaAccess(result.user)) {
+          track('account_created', { via: 'onboarding' });
+          await saveOnboardingData(result.user);
+          track('onboarding_completed');
+          setStep(7);
+        }
       }
     } catch (err) {
       setAuthError(err.message);
@@ -575,6 +612,19 @@ export default function OnboardingFlow({ onComplete }) {
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
+
+        {!isLogin && (
+          <input
+            type="text"
+            placeholder="Beta invite code (EID-XXXX-XXXX)"
+            value={inviteCode}
+            onChange={e => setInviteCode(e.target.value)}
+            autoComplete="off"
+            style={{ width: '100%', padding: '12px 14px', background: 'rgba(24,24,23,0.01)', border: '1px solid rgba(24,24,23,0.12)', borderRadius: '8px', fontSize: '15px', color: '#181817', outline: 'none', boxSizing: 'border-box', letterSpacing: '0.04em', textTransform: 'uppercase' }}
+            onFocus={e => e.target.style.borderColor = '#173D32'}
+            onBlur={e => e.target.style.borderColor = 'rgba(24,24,23,0.12)'}
+          />
+        )}
 
         {!isLogin && (
           <div style={{ margin: '4px 0 12px' }}>

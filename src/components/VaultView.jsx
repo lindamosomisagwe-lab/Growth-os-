@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../firebase-config';
 import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { track } from '../lib/analytics';
 
 // Helper: parse date from Firestore Timestamp or ISO string
 const parseDate = (val) => {
@@ -169,6 +170,7 @@ export default function VaultView({ user }) {
         createdAt: serverTimestamp(),
         status: 'sealed',
       });
+      track('vault_used', { action: 'sealed' });
       setShowModal(false);
       setSubject(''); setBody(''); setRevealDateStr('');
       fetchLetters();

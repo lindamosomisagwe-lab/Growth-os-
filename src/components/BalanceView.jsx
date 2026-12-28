@@ -6,6 +6,7 @@ import { db } from '../firebase-config';
 import { collection, query, where, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 import { WHEEL_DIMENSIONS as DIMENSIONS, emptyRatings, normalizeRatings, wheelAverage, ratedCount, lowestRatedDimension } from '../lib/wheel';
 import { coverUrlWithFallback, isBlankCover } from '../lib/progress';
+import { track } from '../lib/analytics';
 
 export default function BalanceView({ user, setActivePage }) {
   const [data, setData] = useState({ ratings: emptyRatings(), notes: {} });
@@ -14,6 +15,9 @@ export default function BalanceView({ user, setActivePage }) {
   const [dirty, setDirty] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
   const [hasSavedAssessment, setHasSavedAssessment] = useState(false);
+  const [snapshots, setSnapshots] = useState([]);
+  const [compareFromId, setCompareFromId] = useState('');
+  const [compareToId, setCompareToId] = useState('');
 
   useEffect(() => {
     if (!user) { setLoading(false); return; }
@@ -21,8 +25,20 @@ export default function BalanceView({ user, setActivePage }) {
       try {
         const snap = await getDocs(query(collection(db, 'wheel_scores'), where('userId', '==', user.uid)));
         const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const time = (d) => d.createdAt?.toDate ? d.createdAt.toDate().getTime() : (Date.parse(d.createdAt) || 0);
+        const time = (d) => {
+          const value = d.createdAt || d.snapshotDate;
+          return value?.toDate ? value.toDate().getTime() : (Date.parse(value) || 0);
+        };
         docs.sort((a,b) => time(b)-time(a));
+        // Every saved assessment is a snapshot. Keep the full history
+        // so snapshots can be listed and compared, as the earlier
+        // Wheel of Life view allowed.
+        setSnapshots(docs.map(d => ({
+          id: d.id,
+          ratings: normalizeRatings(d.ratings || d.scores || {}),
+          average: d.average ?? wheelAverage(normalizeRatings(d.ratings || d.scores || {})),
+          date: new Date(time(d)),
+        })));
         if (docs[0]) {
           setData({ ratings: normalizeRatings(docs[0].ratings || docs[0].scores || {}), notes: docs[0].notes || {} });
           setHasSavedAssessment(true);
@@ -36,7 +52,7 @@ export default function BalanceView({ user, setActivePage }) {
     if (!user || ratedCount(data.ratings) === 0) return;
     setSaving(true); setSaveMessage('');
     try {
-      await addDoc(collection(db, 'wheel_scores'), {
+      const savedRef = await addDoc(collection(db, 'wheel_scores'), {
         userId: user.uid,
         ratings: data.ratings,
         notes: data.notes,
@@ -44,6 +60,13 @@ export default function BalanceView({ user, setActivePage }) {
         ratedCount: ratedCount(data.ratings),
         createdAt: serverTimestamp(),
       });
+      track('wheel_completed', { rated: ratedCount(data.ratings) });
+      setSnapshots(prev => [{
+        id: savedRef.id,
+        ratings: { ...data.ratings },
+        average: wheelAverage(data.ratings),
+        date: new Date(),
+      }, ...prev]);
       setDirty(false); setHasSavedAssessment(true);
       setSaveMessage('Saved. Home and Balance now use these ratings.');
     } catch (err) {
@@ -254,6 +277,73 @@ export default function BalanceView({ user, setActivePage }) {
           </motion.div>
         ))}
       </motion.div>
+
+      {/* Snapshot history and comparison, restored from the earlier
+          Wheel of Life view. Each saved assessment is one snapshot. */}
+      <section className="card" style={{ background:'#F7F1E5', border:'1px solid rgba(24,24,23,0.08)', padding:20, marginTop:16 }} aria-label="Wheel of Life snapshots">
+        <h2 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '20px', color: '#181817', margin: '0 0 8px' }}>Snapshots</h2>
+        {snapshots.length === 0 ? (
+          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '14px' }}>
+            No snapshots yet. Rate the areas above and choose Save assessment to keep your first snapshot.
+          </p>
+        ) : (
+          <>
+            <p style={{ margin: '0 0 14px', color: 'var(--text-secondary)', fontSize: '14px' }}>
+              {snapshots.length} saved snapshot{snapshots.length === 1 ? '' : 's'}. Saving an assessment adds a new one; earlier snapshots are never overwritten.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: snapshots.length >= 2 ? 18 : 0 }}>
+              {snapshots.map(snap => (
+                <div key={snap.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', padding: '6px 0', borderTop: '1px solid rgba(24,24,23,0.06)' }}>
+                  <span>{snap.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                  <strong>{snap.average == null ? 'Not rated' : `Average ${snap.average}/10`}</strong>
+                </div>
+              ))}
+            </div>
+            {snapshots.length >= 2 && (() => {
+              const from = snapshots.find(snap => snap.id === compareFromId) || snapshots[snapshots.length - 1];
+              const to = snapshots.find(snap => snap.id === compareToId) || snapshots[0];
+              const label = (snap) => snap.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+              const selectStyle = { padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(24,24,23,0.15)', fontSize: '14px', background: '#fff' };
+              return (
+                <div>
+                  <h3 style={{ fontSize: '15px', color: '#181817', margin: '0 0 10px' }}>Compare snapshots</h3>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
+                    <label style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>From{' '}
+                      <select aria-label="Compare from snapshot" value={from.id} onChange={e => setCompareFromId(e.target.value)} style={selectStyle}>
+                        {snapshots.map(snap => <option key={snap.id} value={snap.id}>{label(snap)}</option>)}
+                      </select>
+                    </label>
+                    <label style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>To{' '}
+                      <select aria-label="Compare to snapshot" value={to.id} onChange={e => setCompareToId(e.target.value)} style={selectStyle}>
+                        {snapshots.map(snap => <option key={snap.id} value={snap.id}>{label(snap)}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
+                    {DIMENSIONS.map(dim => {
+                      const a = from.ratings[dim.key];
+                      const b = to.ratings[dim.key];
+                      const delta = a != null && b != null ? b - a : null;
+                      return (
+                        <div key={dim.key} style={{ fontSize: '13px', padding: '8px 10px', background: 'rgba(24,24,23,0.02)', borderRadius: 8 }}>
+                          <div style={{ fontWeight: 600, color: '#181817' }}>{dim.label}</div>
+                          <div style={{ color: 'var(--text-secondary)' }}>
+                            {a ?? 'Not rated'} to {b ?? 'Not rated'}
+                            {delta != null && delta !== 0 && (
+                              <strong style={{ color: delta > 0 ? '#173D32' : '#70172C' }}> ({delta > 0 ? '+' : ''}{delta})</strong>
+                            )}
+                            {delta === 0 && <span> (no change)</span>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+          </>
+        )}
+      </section>
 
       {/* Post-Assessment Resource Prompt */}
       {lowestDim && hasSavedAssessment && !dirty && (

@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { db } from '../firebase-config';
+import { submitWaitlist } from '../lib/waitlist';
+import { track } from '../lib/analytics';
 import { Blob, BlobOutline, Squiggle, Starburst, Arch, DottedPath, Scallop, Sticker, ColourDots } from './decor';
 
 const PILLARS = [
@@ -40,9 +40,18 @@ export default function LandingPage() {
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+
+  useEffect(() => { track('landing_view'); }, []);
 
   const joinWaitlist = async (event) => {
     event.preventDefault();
+    // Honeypot: real visitors never see or fill this field. Bots that
+    // do get a polite confirmation and nothing is stored.
+    if (honeypot) {
+      setStatus('done');
+      return;
+    }
     const cleanEmail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setStatus('error');
@@ -51,41 +60,14 @@ export default function LandingPage() {
     }
     setStatus('sending');
     setError('');
-    // Joining the First Draft waitlist is the consent for waitlist emails,
-    // so everyone who submits is subscribed in Buttondown (which sends its
-    // own confirmation email). The separate marketing consent checkbox
-    // covers occasional news and is recorded as a tag and in Firestore.
-    const subscribeButtondown = async () => {
-      const body = new URLSearchParams();
-      body.append('email', cleanEmail);
-      body.append('tag', 'first-draft-waitlist');
-      if (betaInterest) body.append('tag', 'beta-interest');
-      if (marketingConsent) body.append('tag', 'occasional-news');
-      await fetch('https://buttondown.com/api/emails/embed-subscribe/everindraft', {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
-      });
-    };
-    const saveFirestoreBackup = () => addDoc(collection(db, 'waitlist'), {
-      email: cleanEmail,
-      betaInterest,
-      marketingConsent,
-      source: 'landing',
-      createdAt: serverTimestamp(),
-    });
-    const [buttondownResult, firestoreResult] = await Promise.allSettled([
-      subscribeButtondown(),
-      saveFirestoreBackup(),
-    ]);
-    if (buttondownResult.status === 'fulfilled' || firestoreResult.status === 'fulfilled') {
+    try {
+      await submitWaitlist({ email: cleanEmail, betaInterest, marketingConsent });
       setStatus('done');
       setEmail('');
       setBetaInterest(false);
       setMarketingConsent(false);
-    } else {
-      console.error('Waitlist signup failed:', buttondownResult.reason, firestoreResult.reason);
+    } catch (err) {
+      console.error('Waitlist signup failed:', err);
       setStatus('error');
       setError('That did not save. Please try again, or write to everindraft@gmail.com.');
     }
@@ -216,6 +198,10 @@ export default function LandingPage() {
               <form className="landing-waitlist-form" onSubmit={joinWaitlist} noValidate>
                 <label htmlFor="waitlist-email">Email address</label>
                 <input id="waitlist-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
+                  <label htmlFor="waitlist-website">Website</label>
+                  <input id="waitlist-website" type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
+                </div>
                 <label className="landing-check">
                   <input type="checkbox" checked={betaInterest} onChange={(event) => setBetaInterest(event.target.checked)} />
                   <span>I am interested in the private beta.</span>

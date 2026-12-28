@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { pageCard } from '../lib/animations';
 import { db } from '../firebase-config';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { track } from '../lib/analytics';
 
 function WaterDropIcon({ filled }) {
   return (
@@ -72,6 +73,7 @@ export default function TodayView({ user }) {
         createdAt: serverTimestamp()
       });
       
+      track('daily_checkin_completed', { via: 'today' });
       setLogMessage('Mood logged successfully! ✨');
       setSelectedMood(null);
       setTimeout(() => setLogMessage(''), 3000);
