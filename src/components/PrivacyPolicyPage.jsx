@@ -4,17 +4,17 @@ import { Link } from 'react-router-dom';
 export default function PrivacyPolicyPage() {
   return (
     <div style={{
-      background: '#1B1F3B',
+      background: '#173D32',
       minHeight: '100vh',
       padding: '60px 24px',
       color: 'var(--text-primary)', 
-      fontFamily: 'Inter, sans-serif'
+      fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
     }}>
       <div style={{ maxWidth: '680px', margin: '0 auto' }}>
 
         {/* Back link */}
         <Link to="/" style={{
-          fontSize: '13px', color: 'rgba(232,224,213,0.4)',
+          fontSize: '13px', color: 'rgba(237,229,215,0.4)',
           textDecoration: 'none', display: 'block', marginBottom: '40px'
         }}>
           ← Back to Ever in Draft
@@ -23,13 +23,13 @@ export default function PrivacyPolicyPage() {
         {/* Title */}
         <div style={{
           fontSize: '32px', fontWeight: '700',
-          color: '#E8E0D5', letterSpacing: '-0.02em',
+          color: '#EDE5D7', letterSpacing: '-0.02em',
           marginBottom: '8px'
         }}>
           Privacy Policy
         </div>
         <div style={{
-          fontSize: '13px', color: 'rgba(232,224,213,0.35)',
+          fontSize: '13px', color: 'rgba(237,229,215,0.35)',
           marginBottom: '48px'
         }}>
           Last updated 27 December 2026
@@ -37,22 +37,22 @@ export default function PrivacyPolicyPage() {
 
         {/* Short version callout */}
         <div style={{
-          background: 'rgba(255,107,53,0.08)',
-          border: '1px solid rgba(255,107,53,0.2)',
-          borderLeft: '3px solid #FF6B35',
+          background: 'rgba(229,109,61,0.08)',
+          border: '1px solid rgba(229,109,61,0.2)',
+          borderLeft: '3px solid #E56D3D',
           borderRadius: '8px',
           padding: '16px 20px',
           marginBottom: '40px'
         }}>
           <div style={{
             fontSize: '13px', fontWeight: '600',
-            color: '#FF6B35', marginBottom: '6px',
+            color: '#E56D3D', marginBottom: '6px',
             textTransform: 'uppercase', letterSpacing: '0.06em'
           }}>
             The short version
           </div>
           <div style={{
-            fontSize: '14px', color: 'rgba(232,224,213,0.75)',
+            fontSize: '14px', color: 'rgba(237,229,215,0.75)',
             lineHeight: '1.65'
           }}>
             We collect only what we need and never sell your data.
@@ -63,8 +63,8 @@ export default function PrivacyPolicyPage() {
         </div>
 
         <PolicySection title="1. Who we are">
-          Ever in Draft is a personal goal tracking and wellness app.<br/>
-          Operated by Linda Mosomisagwe, based in Kenya.<br/>
+          Ever in Draft is a guided personal development platform for curious people.<br/>
+          Operated by Ever in Draft.<br/>
           Contact: everindraft@gmail.com
         </PolicySection>
 
@@ -75,6 +75,7 @@ export default function PrivacyPolicyPage() {
             <li style={{ marginBottom: '8px' }}><strong>Wheel of Life scores:</strong> self-reported ratings across 8 life dimensions</li>
             <li style={{ marginBottom: '8px' }}><strong>Goals and tasks:</strong> your personal goal titles and descriptions</li>
             <li style={{ marginBottom: '8px' }}><strong>Vault letters:</strong> private letters you write to your future self</li>
+            <li style={{ marginBottom: '8px' }}><strong>Waitlist data:</strong> email address, optional beta interest and marketing consent choice, when you join the First Draft waitlist</li>
             <li><strong>Usage data:</strong> aggregate page and performance analytics from Vercel Analytics. Journal text, letters and mood ratings are not sent to analytics.</li>
           </ul>
         </PolicySection>
@@ -100,7 +101,7 @@ export default function PrivacyPolicyPage() {
           Firebase (Google) provides authentication and database storage.
           Vercel hosts the app and provides aggregate Vercel Analytics.
           We never sell your data.<br/>
-          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" style={{ color: '#FF6B35' }}>Google's privacy policy</a>
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" style={{ color: '#E56D3D' }}>Google's privacy policy</a>
         </PolicySection>
 
         <PolicySection title="6. Your rights under UK GDPR">
@@ -110,7 +111,7 @@ export default function PrivacyPolicyPage() {
             <li style={{ marginBottom: '8px' }}><strong>Correction:</strong> update your profile at any time</li>
             <li style={{ marginBottom: '8px' }}><strong>Portability:</strong> download your data as JSON (Settings → Export data)</li>
             <li style={{ marginBottom: '8px' }}><strong>Withdraw consent:</strong> delete your account at any time</li>
-            <li><strong>Complaints:</strong> contact the ICO at <a href="https://ico.org.uk" target="_blank" rel="noreferrer" style={{ color: '#FF6B35' }}>ico.org.uk</a> if you have concerns</li>
+            <li><strong>Complaints:</strong> contact the ICO at <a href="https://ico.org.uk" target="_blank" rel="noreferrer" style={{ color: '#E56D3D' }}>ico.org.uk</a> if you have concerns</li>
           </ul>
         </PolicySection>
 
@@ -156,15 +157,15 @@ function PolicySection({
     <div style={{ marginBottom: '40px' }}>
       <div style={{
         fontSize: '17px', fontWeight: '600',
-        color: '#E8E0D5', letterSpacing: '-0.01em',
+        color: '#EDE5D7', letterSpacing: '-0.01em',
         marginBottom: '14px',
         paddingBottom: '10px',
-        borderBottom: '1px solid rgba(232,224,213,0.07)'
+        borderBottom: '1px solid rgba(237,229,215,0.07)'
       }}>
         {title}
       </div>
       <div style={{
-        fontSize: '14px', color: 'rgba(232,224,213,0.65)',
+        fontSize: '14px', color: 'rgba(237,229,215,0.65)',
         lineHeight: '1.75'
       }}>
         {children}

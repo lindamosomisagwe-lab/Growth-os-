@@ -1,12 +1,12 @@
 export const WHEEL_DIMENSIONS = [
-  { key: 'mental_health', label: 'Mental Health', color: '#7a5c8b' },
-  { key: 'physical_health', label: 'Physical Health', color: '#5c7a5c' },
-  { key: 'career_finances', label: 'Career & Finances', color: '#c9a96e' },
-  { key: 'life_vision', label: 'Life Vision', color: '#5c8fa8' },
-  { key: 'personal_development', label: 'Personal Development', color: '#8b3a2a' },
-  { key: 'spirituality', label: 'Spirituality', color: '#8b7a3a' },
-  { key: 'creativity', label: 'Creativity', color: '#5c8a8a' },
-  { key: 'relationships', label: 'Relationships', color: '#a8745c' },
+  { key: 'mental_health', label: 'Mental Health', color: '#4969BA' },
+  { key: 'physical_health', label: 'Physical Health', color: '#173D32' },
+  { key: 'career_finances', label: 'Career & Finances', color: '#F4BC39' },
+  { key: 'life_vision', label: 'Life Vision', color: '#4969BA' },
+  { key: 'personal_development', label: 'Personal Development', color: '#70172C' },
+  { key: 'spirituality', label: 'Spirituality', color: '#E56D3D' },
+  { key: 'creativity', label: 'Creativity', color: '#173D32' },
+  { key: 'relationships', label: 'Relationships', color: '#DCA2C2' },
 ];
 export const emptyRatings = () => Object.fromEntries(WHEEL_DIMENSIONS.map(d => [d.key, null]));
 export function normalizeRatings(input = {}) {

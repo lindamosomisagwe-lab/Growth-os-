@@ -194,18 +194,18 @@ export default function OnboardingFlow({ onComplete }) {
     return (
       <header style={{ width: '100%', maxWidth: '640px', margin: '0 auto', padding: '16px 0 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '16px' }}>
-          <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '20px', fontWeight: 700, color: '#1B1D1D' }}>
+          <span style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '20px', fontWeight: 700, color: '#181817' }}>
             Ever in Draft
           </span>
-          <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 500, color: '#8C918C' }}>
+          <span style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '13px', fontWeight: 500, color: '#756A5D' }}>
             Step {currentStep} of 4
           </span>
         </div>
-        <div style={{ width: '100%', height: '1px', background: 'rgba(27,31,29,0.08)', position: 'relative' }}>
+        <div style={{ width: '100%', height: '1px', background: 'rgba(24,24,23,0.08)', position: 'relative' }}>
           <div 
             style={{ 
               position: 'absolute', top: '-0.5px', left: 0, height: '2px', 
-              background: '#607A66', width: `${pct}%`, transition: 'width 0.3s ease' 
+              background: '#173D32', width: `${pct}%`, transition: 'width 0.3s ease' 
             }} 
           />
         </div>
@@ -215,11 +215,11 @@ export default function OnboardingFlow({ onComplete }) {
 
   // Screens
   const renderSplash = () => (
-    <motion.div key="splash" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100vw', background: '#FAF9F6' }}>
-      <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '36px', fontWeight: 700, color: '#1B1D1D', margin: 0 }}>
+    <motion.div key="splash" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100vw', background: '#EDE5D7' }}>
+      <h1 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '36px', fontWeight: 700, color: '#181817', margin: 0 }}>
         Ever in Draft
       </h1>
-      <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', color: '#8C918C', textTransform: 'uppercase', marginTop: '12px' }}>
+      <span style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', color: '#756A5D', textTransform: 'uppercase', marginTop: '12px' }}>
         your story is being written
       </span>
     </motion.div>
@@ -239,10 +239,10 @@ export default function OnboardingFlow({ onComplete }) {
 
     return (
       <motion.div key="step1" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '100%' }}>
-        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#1B1D1D', marginBottom: '8px', lineHeight: 1.25 }}>
+        <h2 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#181817', marginBottom: '8px', lineHeight: 1.25 }}>
           What part of your life do you want to give attention to first?
         </h2>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '16px', color: '#5C615C', marginBottom: '32px' }}>
+        <p style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '16px', color: '#4A4238', marginBottom: '32px' }}>
           You can change this anytime. Start with what feels most alive.
         </p>
 
@@ -255,23 +255,23 @@ export default function OnboardingFlow({ onComplete }) {
                 key={opt.id}
                 onClick={() => handleAreaSelect(opt.id)}
                 style={{
-                  background: isSelected ? '#E6ECE8' : 'transparent',
-                  border: `1px solid ${isSelected ? '#607A66' : 'rgba(27,31,29,0.1)'}`,
+                  background: isSelected ? '#E8DCCB' : 'transparent',
+                  border: `1px solid ${isSelected ? '#173D32' : 'rgba(24,24,23,0.1)'}`,
                   borderWidth: isSelected ? '1.5px' : '1px',
                   borderRadius: '8px',
                   padding: '20px 24px',
                   cursor: 'pointer',
                   fontSize: '16px',
                   fontWeight: 500,
-                  color: '#1B1D1D',
+                  color: '#181817',
                   transition: 'all 0.15s ease',
                   userSelect: 'none'
                 }}
                 onMouseEnter={e => {
-                  if (!isSelected) e.currentTarget.style.borderColor = '#607A66';
+                  if (!isSelected) e.currentTarget.style.borderColor = '#173D32';
                 }}
                 onMouseLeave={e => {
-                  if (!isSelected) e.currentTarget.style.borderColor = 'rgba(27,31,29,0.1)';
+                  if (!isSelected) e.currentTarget.style.borderColor = 'rgba(24,24,23,0.1)';
                 }}
               >
                 {opt.label}
@@ -285,10 +285,10 @@ export default function OnboardingFlow({ onComplete }) {
 
   const renderStep2 = () => (
     <motion.div key="step2" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '100%' }}>
-      <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#1B1D1D', marginBottom: '8px', lineHeight: 1.25 }}>
+      <h2 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#181817', marginBottom: '8px', lineHeight: 1.25 }}>
         If three months from now this is going well, what does it look like?
       </h2>
-      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '16px', color: '#5C615C', marginBottom: '24px' }}>
+      <p style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '16px', color: '#4A4238', marginBottom: '24px' }}>
         A sentence is enough. Be honest, not aspirational.
       </p>
 
@@ -300,26 +300,26 @@ export default function OnboardingFlow({ onComplete }) {
         style={{
           width: '100%',
           minHeight: '130px',
-          background: 'rgba(27,31,29,0.01)',
-          border: '1px solid rgba(27,31,29,0.15)',
+          background: 'rgba(24,24,23,0.01)',
+          border: '1px solid rgba(24,24,23,0.15)',
           borderRadius: '8px',
           padding: '16px',
           fontSize: '16px',
-          fontFamily: "'Inter', sans-serif",
-          color: '#1B1D1D',
+          fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+          color: '#181817',
           outline: 'none',
           resize: 'none',
           boxSizing: 'border-box',
           transition: 'border-color 0.2s'
         }}
-        onFocus={e => e.target.style.borderColor = '#607A66'}
-        onBlur={e => e.target.style.borderColor = 'rgba(27,31,29,0.15)'}
+        onFocus={e => e.target.style.borderColor = '#173D32'}
+        onBlur={e => e.target.style.borderColor = 'rgba(24,24,23,0.15)'}
       />
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '32px' }}>
         <button 
           onClick={() => setStep(2)} 
-          style={{ background: 'none', border: 'none', color: '#5C615C', fontSize: '15px', fontWeight: 500, cursor: 'pointer', padding: 0 }}
+          style={{ background: 'none', border: 'none', color: '#4A4238', fontSize: '15px', fontWeight: 500, cursor: 'pointer', padding: 0 }}
         >
           Back
         </button>
@@ -327,8 +327,8 @@ export default function OnboardingFlow({ onComplete }) {
           onClick={() => setStep(4)}
           disabled={!goalDescription.trim()}
           style={{
-            background: goalDescription.trim() ? '#607A66' : '#C6D1C9',
-            color: '#FFFFFF',
+            background: goalDescription.trim() ? '#173D32' : '#C6D1C9',
+            color: '#F7F1E5',
             border: 'none',
             borderRadius: '8px',
             padding: '12px 28px',
@@ -346,10 +346,10 @@ export default function OnboardingFlow({ onComplete }) {
 
   const renderStep3 = () => (
     <motion.div key="step3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '100%' }}>
-      <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#1B1D1D', marginBottom: '8px', lineHeight: 1.25 }}>
+      <h2 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#181817', marginBottom: '8px', lineHeight: 1.25 }}>
         How much time can you give this each day?
       </h2>
-      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '16px', color: '#5C615C', marginBottom: '32px' }}>
+      <p style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '16px', color: '#4A4238', marginBottom: '32px' }}>
         Be realistic. Small and consistent beats big and abandoned.
       </p>
 
@@ -361,20 +361,20 @@ export default function OnboardingFlow({ onComplete }) {
           style={{
             width: '100px',
             height: '48px',
-            background: 'rgba(27,31,29,0.01)',
-            border: '1px solid rgba(27,31,29,0.15)',
+            background: 'rgba(24,24,23,0.01)',
+            border: '1px solid rgba(24,24,23,0.15)',
             borderRadius: '8px',
             textAlign: 'center',
             fontSize: '18px',
             fontWeight: 600,
-            color: '#1B1D1D',
+            color: '#181817',
             outline: 'none',
             boxSizing: 'border-box'
           }}
-          onFocus={e => e.target.style.borderColor = '#607A66'}
-          onBlur={e => e.target.style.borderColor = 'rgba(27,31,29,0.15)'}
+          onFocus={e => e.target.style.borderColor = '#173D32'}
+          onBlur={e => e.target.style.borderColor = 'rgba(24,24,23,0.15)'}
         />
-        <span style={{ fontSize: '16px', color: '#5C615C', fontWeight: 500 }}>
+        <span style={{ fontSize: '16px', color: '#4A4238', fontWeight: 500 }}>
           minutes per day
         </span>
       </div>
@@ -382,15 +382,15 @@ export default function OnboardingFlow({ onComplete }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '48px' }}>
         <button 
           onClick={() => setStep(3)} 
-          style={{ background: 'none', border: 'none', color: '#5C615C', fontSize: '15px', fontWeight: 500, cursor: 'pointer', padding: 0 }}
+          style={{ background: 'none', border: 'none', color: '#4A4238', fontSize: '15px', fontWeight: 500, cursor: 'pointer', padding: 0 }}
         >
           Back
         </button>
         <button 
           onClick={() => setStep(5)}
           style={{
-            background: '#607A66',
-            color: '#FFFFFF',
+            background: '#173D32',
+            color: '#F7F1E5',
             border: 'none',
             borderRadius: '8px',
             padding: '12px 28px',
@@ -410,46 +410,46 @@ export default function OnboardingFlow({ onComplete }) {
     
     return (
       <motion.div key="step4" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '100%', padding: '24px 0' }}>
-        <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', color: '#8C918C', textTransform: 'uppercase', marginBottom: '8px' }}>
+        <div style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', color: '#756A5D', textTransform: 'uppercase', marginBottom: '8px' }}>
           YOUR FIRST GOAL
         </div>
-        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#1B1D1D', marginBottom: '6px', lineHeight: 1.2 }}>
+        <h2 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#181817', marginBottom: '6px', lineHeight: 1.2 }}>
           {goalDescription}
         </h2>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', color: '#5C615C', marginBottom: '24px' }}>
+        <p style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '15px', color: '#4A4238', marginBottom: '24px' }}>
           {goalDescription}
         </p>
 
         {/* Outline summary card */}
         <div style={{
-          border: '1px solid rgba(27,31,29,0.08)',
+          border: '1px solid rgba(24,24,23,0.08)',
           borderRadius: '8px',
           padding: '24px',
-          background: 'rgba(27,31,29,0.01)',
+          background: 'rgba(24,24,23,0.01)',
           marginBottom: '24px'
         }}>
           {/* Subgoals */}
-          <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', color: '#8C918C', textTransform: 'uppercase', marginBottom: '12px' }}>
+          <div style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', color: '#756A5D', textTransform: 'uppercase', marginBottom: '12px' }}>
             SUB-GOALS
           </div>
           <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {summary.subgoals.map((g, idx) => (
-              <li key={idx} style={{ fontSize: '15px', color: '#1B1D1D', display: 'flex', gap: '10px' }}>
-                <span style={{ color: '#8C918C' }}>—</span> {g}
+              <li key={idx} style={{ fontSize: '15px', color: '#181817', display: 'flex', gap: '10px' }}>
+                <span style={{ color: '#756A5D' }}>—</span> {g}
               </li>
             ))}
           </ul>
 
-          <div style={{ borderBottom: '1px solid rgba(27,31,29,0.06)', margin: '16px 0' }} />
+          <div style={{ borderBottom: '1px solid rgba(24,24,23,0.06)', margin: '16px 0' }} />
 
           {/* First tasks */}
-          <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', color: '#8C918C', textTransform: 'uppercase', marginBottom: '12px' }}>
+          <div style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', color: '#756A5D', textTransform: 'uppercase', marginBottom: '12px' }}>
             FIRST TASKS
           </div>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {summary.tasks.map((t, idx) => (
-              <li key={idx} style={{ fontSize: '15px', color: '#1B1D1D', display: 'flex', gap: '10px' }}>
-                <span style={{ color: '#8C918C' }}>—</span> {t}
+              <li key={idx} style={{ fontSize: '15px', color: '#181817', display: 'flex', gap: '10px' }}>
+                <span style={{ color: '#756A5D' }}>—</span> {t}
               </li>
             ))}
           </ul>
@@ -462,9 +462,9 @@ export default function OnboardingFlow({ onComplete }) {
               type="checkbox"
               checked={healthConsent}
               onChange={e => setHealthConsent(e.target.checked)}
-              style={{ marginTop: '3px', accentColor: '#607A66', width: '16px', height: '16px', flexShrink: 0 }}
+              style={{ marginTop: '3px', accentColor: '#173D32', width: '16px', height: '16px', flexShrink: 0 }}
             />
-            <span style={{ fontSize: '13px', color: '#5C615C', lineHeight: '1.5', userSelect: 'none' }}>
+            <span style={{ fontSize: '13px', color: '#4A4238', lineHeight: '1.5', userSelect: 'none' }}>
               Optional: I consent to Ever in Draft storing wellness data I choose to record (mood, journal entries, life-balance scores). Leave this unticked to continue without wellness consent; mood is always optional and you can still use Ever in Draft.
             </span>
           </label>
@@ -473,7 +473,7 @@ export default function OnboardingFlow({ onComplete }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <button 
             onClick={() => setStep(4)} 
-            style={{ background: 'none', border: 'none', color: '#5C615C', fontSize: '15px', fontWeight: 500, cursor: 'pointer', padding: 0 }}
+            style={{ background: 'none', border: 'none', color: '#4A4238', fontSize: '15px', fontWeight: 500, cursor: 'pointer', padding: 0 }}
           >
             Back
           </button>
@@ -487,8 +487,8 @@ export default function OnboardingFlow({ onComplete }) {
               }
             }}
             style={{
-              background: '#607A66',
-              color: '#FFFFFF',
+              background: '#173D32',
+              color: '#F7F1E5',
               border: 'none',
               borderRadius: '8px',
               padding: '12px 28px',
@@ -507,15 +507,15 @@ export default function OnboardingFlow({ onComplete }) {
 
   const renderSignup = () => (
     <motion.div key="signup" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', maxWidth: '360px', width: '100%', margin: '0 auto', padding: '24px 0' }}>
-      <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '28px', fontWeight: 700, color: '#1B1D1D', marginBottom: '8px', textAlign: 'center' }}>
+      <h2 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '28px', fontWeight: 700, color: '#181817', marginBottom: '8px', textAlign: 'center' }}>
         Save your progress.
       </h2>
-      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', color: '#5C615C', textAlign: 'center', marginBottom: '32px' }}>
+      <p style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '14px', color: '#4A4238', textAlign: 'center', marginBottom: '32px' }}>
         Create a free account to keep everything you just set up.
       </p>
 
       {authError && (
-        <div style={{ fontSize: '13px', color: '#C4596A', padding: '10px 12px', background: 'rgba(196,89,106,0.06)', borderRadius: '6px', border: '1px solid rgba(196,89,106,0.15)', marginBottom: '16px', textAlign: 'center' }}>
+        <div style={{ fontSize: '13px', color: '#70172C', padding: '10px 12px', background: 'rgba(112,23,44,0.06)', borderRadius: '6px', border: '1px solid rgba(112,23,44,0.15)', marginBottom: '16px', textAlign: 'center' }}>
           {authError}
         </div>
       )}
@@ -525,7 +525,7 @@ export default function OnboardingFlow({ onComplete }) {
         onClick={handleGoogleAuth}
         disabled={isLoggingIn}
         style={{
-          width: '100%', background: '#FAF9F6', border: '1px solid rgba(27,31,29,0.12)', borderRadius: '8px', padding: '12px', fontSize: '15px', fontWeight: 600, color: '#1B1D1D', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer', transition: 'all 0.15s ease', boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
+          width: '100%', background: '#EDE5D7', border: '1px solid rgba(24,24,23,0.12)', borderRadius: '8px', padding: '12px', fontSize: '15px', fontWeight: 600, color: '#181817', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer', transition: 'all 0.15s ease', boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
         }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24">
@@ -538,9 +538,9 @@ export default function OnboardingFlow({ onComplete }) {
       </button>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '20px 0' }}>
-        <div style={{ flex: 1, height: '1px', background: 'rgba(27,31,29,0.06)' }} />
-        <span style={{ fontSize: '12px', color: '#8C918C' }}>or</span>
-        <div style={{ flex: 1, height: '1px', background: 'rgba(27,31,29,0.06)' }} />
+        <div style={{ flex: 1, height: '1px', background: 'rgba(24,24,23,0.06)' }} />
+        <span style={{ fontSize: '12px', color: '#756A5D' }}>or</span>
+        <div style={{ flex: 1, height: '1px', background: 'rgba(24,24,23,0.06)' }} />
       </div>
 
       <form onSubmit={handleEmailAuth} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -550,9 +550,9 @@ export default function OnboardingFlow({ onComplete }) {
           value={email}
           onChange={e => setEmail(e.target.value)}
           required
-          style={{ width: '100%', padding: '12px 14px', background: 'rgba(27,31,29,0.01)', border: '1px solid rgba(27,31,29,0.12)', borderRadius: '8px', fontSize: '15px', color: '#1B1D1D', outline: 'none', boxSizing: 'border-box' }}
-          onFocus={e => e.target.style.borderColor = '#607A66'}
-          onBlur={e => e.target.style.borderColor = 'rgba(27,31,29,0.12)'}
+          style={{ width: '100%', padding: '12px 14px', background: 'rgba(24,24,23,0.01)', border: '1px solid rgba(24,24,23,0.12)', borderRadius: '8px', fontSize: '15px', color: '#181817', outline: 'none', boxSizing: 'border-box' }}
+          onFocus={e => e.target.style.borderColor = '#173D32'}
+          onBlur={e => e.target.style.borderColor = 'rgba(24,24,23,0.12)'}
         />
 
         <div style={{ position: 'relative' }}>
@@ -563,14 +563,14 @@ export default function OnboardingFlow({ onComplete }) {
             onChange={e => setPassword(e.target.value)}
             required
             minLength={8}
-            style={{ width: '100%', padding: '12px 40px 12px 14px', background: 'rgba(27,31,29,0.01)', border: '1px solid rgba(27,31,29,0.12)', borderRadius: '8px', fontSize: '15px', color: '#1B1D1D', outline: 'none', boxSizing: 'border-box' }}
-            onFocus={e => e.target.style.borderColor = '#607A66'}
-            onBlur={e => e.target.style.borderColor = 'rgba(27,31,29,0.12)'}
+            style={{ width: '100%', padding: '12px 40px 12px 14px', background: 'rgba(24,24,23,0.01)', border: '1px solid rgba(24,24,23,0.12)', borderRadius: '8px', fontSize: '15px', color: '#181817', outline: 'none', boxSizing: 'border-box' }}
+            onFocus={e => e.target.style.borderColor = '#173D32'}
+            onBlur={e => e.target.style.borderColor = 'rgba(24,24,23,0.12)'}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#8C918C', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: 0, outline: 'none' }}
+            style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#756A5D', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: 0, outline: 'none' }}
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
@@ -579,8 +579,8 @@ export default function OnboardingFlow({ onComplete }) {
         {!isLogin && (
           <div style={{ margin: '4px 0 12px' }}>
             <label style={{ display: 'flex', gap: '8px', cursor: 'pointer' }}>
-              <input type="checkbox" required style={{ marginTop: '3px', accentColor: '#607A66' }} />
-              <span style={{ fontSize: '13px', color: '#5C615C', lineHeight: '1.4' }}>
+              <input type="checkbox" required style={{ marginTop: '3px', accentColor: '#173D32' }} />
+              <span style={{ fontSize: '13px', color: '#4A4238', lineHeight: '1.4' }}>
                 I confirm I meet the minimum age requirement for my country
               </span>
             </label>
@@ -590,7 +590,7 @@ export default function OnboardingFlow({ onComplete }) {
         <button
           type="submit"
           disabled={isLoggingIn}
-          style={{ width: '100%', background: '#607A66', color: '#FFFFFF', border: 'none', borderRadius: '8px', padding: '13px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'background-color 0.2s', marginTop: '8px' }}
+          style={{ width: '100%', background: '#173D32', color: '#F7F1E5', border: 'none', borderRadius: '8px', padding: '13px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', transition: 'background-color 0.2s', marginTop: '8px' }}
         >
           {isLoggingIn ? 'Processing...' : (isLogin ? 'Sign in →' : 'Create account →')}
         </button>
@@ -599,7 +599,7 @@ export default function OnboardingFlow({ onComplete }) {
       <div style={{ textAlign: 'center', marginTop: '16px' }}>
         <span 
           onClick={() => setIsLogin(!isLogin)}
-          style={{ fontSize: '13px', color: '#5C615C', cursor: 'pointer', textDecoration: 'underline' }}
+          style={{ fontSize: '13px', color: '#4A4238', cursor: 'pointer', textDecoration: 'underline' }}
         >
           {isLogin ? "Need an account? Sign up" : "Already have an account? Sign in"}
         </span>
@@ -608,14 +608,14 @@ export default function OnboardingFlow({ onComplete }) {
   );
 
   const renderWelcome = () => (
-    <motion.div key="welcome" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100vw', background: '#FAF9F6' }}>
+    <motion.div key="welcome" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100vw', background: '#EDE5D7' }}>
       <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}>
-        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#1B1D1D', margin: '0 0 16px' }}>
+        <h2 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#181817', margin: '0 0 16px' }}>
           Welcome to Ever in Draft.
         </h2>
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
-        <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', color: '#8C918C', textTransform: 'uppercase', marginBottom: '32px' }}>
+        <div style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', color: '#756A5D', textTransform: 'uppercase', marginBottom: '32px' }}>
           Chapter 1: The Beginning
         </div>
       </motion.div>
@@ -623,7 +623,7 @@ export default function OnboardingFlow({ onComplete }) {
         🌱
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}>
-        <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', color: '#5C615C', fontStyle: 'italic' }}>
+        <div style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontSize: '15px', color: '#4A4238', fontStyle: 'italic' }}>
           Your story starts now.
         </div>
       </motion.div>
@@ -631,7 +631,7 @@ export default function OnboardingFlow({ onComplete }) {
   );
 
   return (
-    <div style={{ background: '#FAF9F6', minHeight: '100vh', width: '100vw', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '32px 40px', overflowX: 'hidden' }}>
+    <div style={{ background: '#EDE5D7', minHeight: '100vh', width: '100vw', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '32px 40px', overflowX: 'hidden' }}>
       
       {/* Header bar only rendered on step 2, 3, 4, 5 (Steps 1 to 4 of Onboarding) */}
       {step >= 2 && step <= 5 && renderProgressHeader(step - 1)}
@@ -650,13 +650,13 @@ export default function OnboardingFlow({ onComplete }) {
 
       {/* Render matching copyright footer only on non-splash views */}
       {step >= 2 && step <= 6 && (
-        <footer style={{ width: '100%', maxWidth: '640px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 0 0', borderTop: '1px solid rgba(27,31,29,0.04)' }}>
-          <div style={{ fontSize: '13px', color: '#8C918C' }}>
+        <footer style={{ width: '100%', maxWidth: '640px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 0 0', borderTop: '1px solid rgba(24,24,23,0.04)' }}>
+          <div style={{ fontSize: '13px', color: '#756A5D' }}>
             © Ever in Draft
           </div>
           <div style={{ display: 'flex', gap: '20px' }}>
-            <a href="/privacy" target="_blank" style={{ fontSize: '13px', color: '#8C918C', textDecoration: 'none' }}>Privacy</a>
-            <a href="/terms" target="_blank" style={{ fontSize: '13px', color: '#8C918C', textDecoration: 'none' }}>Terms</a>
+            <a href="/privacy" target="_blank" style={{ fontSize: '13px', color: '#756A5D', textDecoration: 'none' }}>Privacy</a>
+            <a href="/terms" target="_blank" style={{ fontSize: '13px', color: '#756A5D', textDecoration: 'none' }}>Terms</a>
           </div>
         </footer>
       )}

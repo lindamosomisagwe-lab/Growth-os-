@@ -99,12 +99,12 @@ export default function BalanceView({ user, setActivePage }) {
     <div className="content-wrap" style={{ paddingBottom: '80px' }}>
       <div className="hud-bar">
         <div>
-          <h1 className="page-heading" style={{ fontSize: '32px', fontWeight: 700, fontFamily: "'Playfair Display', Georgia, serif", color: '#1B1D1D', margin: 0 }}>Life Balance.</h1>
+          <h1 className="page-heading" style={{ fontSize: '32px', fontWeight: 700, fontFamily: "'Noto Serif Display', Georgia, serif", color: '#181817', margin: 0 }}>Life Balance.</h1>
           <div style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '4px' }}>Wheel of Life Assessment</div>
         </div>
       </div>
 
-      <div className="card" style={{ background:'#FFFFFF', border:'1px solid rgba(27,31,29,0.08)', padding:20, marginBottom:16 }} aria-live="polite">
+      <div className="card" style={{ background:'#F7F1E5', border:'1px solid rgba(24,24,23,0.08)', padding:20, marginBottom:16 }} aria-live="polite">
         {loading ? <p style={{margin:0}}>Loading your saved ratings…</p> : average == null ? (
           <p style={{margin:0}}><strong>Not assessed yet.</strong> Move only the sliders you want to rate. Unrated areas stay unrated; Ever in Draft will not invent a score.</p>
         ) : (
@@ -120,20 +120,20 @@ export default function BalanceView({ user, setActivePage }) {
       </div>
       <motion.div initial="hidden" animate="visible" className="dashboard-grid">
         {/* The Wheel Chart Card */}
-        <motion.div custom={0} variants={pageCard} className="card col-span-2" style={{ background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)', borderLeft: '4px solid #5c8fa8', padding: 24 }}>
+        <motion.div custom={0} variants={pageCard} className="card col-span-2" style={{ background: '#F7F1E5', border: '1px solid rgba(24,24,23,0.08)', borderLeft: '4px solid #5c8fa8', padding: 24 }}>
 
           <div style={{ width: "100%", display: "flex", justifyContent: "center", alignItems: "center", marginBottom: "1rem" }}>
             <svg viewBox="0 0 400 400" width="100%" style={{ maxWidth: '440px', display: 'block', margin: '0 auto', overflow: 'visible' }}>
               {/* Background rings */}
               {rings.map(ring => (
-                <circle key={ring} cx={cx} cy={cy} r={(ring / 10) * maxR} fill="none" stroke="rgba(27,31,29,0.08)" strokeWidth="1" />
+                <circle key={ring} cx={cx} cy={cy} r={(ring / 10) * maxR} fill="none" stroke="rgba(24,24,23,0.08)" strokeWidth="1" />
               ))}
 
               {/* Spoke lines */}
               {DIMENSIONS.map((_, i) => {
                 const angle = i * angleStep - Math.PI / 2;
                 return (
-                  <line key={`line-${i}`} x1={cx} y1={cy} x2={cx + maxR * Math.cos(angle)} y2={cy + maxR * Math.sin(angle)} stroke="rgba(27,31,29,0.08)" strokeWidth="1" />
+                  <line key={`line-${i}`} x1={cx} y1={cy} x2={cx + maxR * Math.cos(angle)} y2={cy + maxR * Math.sin(angle)} stroke="rgba(24,24,23,0.08)" strokeWidth="1" />
                 );
               })}
 
@@ -176,10 +176,10 @@ export default function BalanceView({ user, setActivePage }) {
                 const score = data.ratings[dim.key];
                 return (
                   <g key={`label-${dim.key}`}>
-                    <text x={pos.x} y={pos.y - 4} textAnchor={anchor} fontFamily="'Inter', sans-serif" fontSize="10" fontWeight="600" fill="rgba(27,31,29,0.45)">
+                    <text x={pos.x} y={pos.y - 4} textAnchor={anchor} fontFamily="system-ui, -apple-system, 'Segoe UI', sans-serif" fontSize="10" fontWeight="600" fill="rgba(24,24,23,0.45)">
                       {dim.label.toUpperCase()}
                     </text>
-                    <text x={pos.x} y={pos.y + 12} textAnchor={anchor} fontFamily="'Inter', sans-serif" fontSize="13" fontWeight="700" fill={dim.color}>
+                    <text x={pos.x} y={pos.y + 12} textAnchor={anchor} fontFamily="system-ui, -apple-system, 'Segoe UI', sans-serif" fontSize="13" fontWeight="700" fill={dim.color}>
                       {score ?? '—'}
                     </text>
                   </g>
@@ -199,12 +199,12 @@ export default function BalanceView({ user, setActivePage }) {
             style={{
               padding: '20px',
               display: 'flex', flexDirection: 'column', gap: '12px',
-              background: '#FFFFFF',
-              border: '1px solid rgba(27,31,29,0.08)'
+              background: '#F7F1E5',
+              border: '1px solid rgba(24,24,23,0.08)'
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="card-title" style={{ color: '#1B1D1D' }}>{dim.label}</span>
+              <span className="card-title" style={{ color: '#181817' }}>{dim.label}</span>
               <span style={{ fontWeight: '700', color: dim.color, fontSize: '18px' }}>
                 {data.ratings[dim.key] ?? 'Not rated'} {data.ratings[dim.key] != null && <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 'normal' }}>/ 10</span>}
               </span>
@@ -216,7 +216,7 @@ export default function BalanceView({ user, setActivePage }) {
               value={data.ratings[dim.key] ?? 1} aria-label={`${dim.label} rating`} aria-valuetext={data.ratings[dim.key] == null ? 'Not rated' : `${data.ratings[dim.key]} out of 10`}
               onChange={e => changeRating(dim.key, e.target.value)}
               className="flat-slider"
-              style={{ accentColor: dim.color, width: '100%', height: '4px', borderRadius: '2px', background: 'rgba(27,31,29,0.08)' }}
+              style={{ accentColor: dim.color, width: '100%', height: '4px', borderRadius: '2px', background: 'rgba(24,24,23,0.08)' }}
             />
 
             <AnimatePresence>
@@ -233,8 +233,8 @@ export default function BalanceView({ user, setActivePage }) {
                     onChange={e => changeNote(dim.key, e.target.value)}
                     rows={2}
                     style={{
-                      width: '100%', marginTop: '8px', background: 'rgba(27,31,29,0.01)',
-                      border: '1px solid rgba(27,31,29,0.12)', color: '#1B1D1D',
+                      width: '100%', marginTop: '8px', background: 'rgba(24,24,23,0.01)',
+                      border: '1px solid rgba(24,24,23,0.12)', color: '#181817',
                       borderRadius: '8px', padding: '10px', fontSize: '13px',
                       resize: 'none', outline: 'none', boxSizing: 'border-box'
                     }}
@@ -245,7 +245,7 @@ export default function BalanceView({ user, setActivePage }) {
                   onClick={() => toggleNote(dim.key)}
                   whileHover={{ filter: 'brightness(1.2)' }}
                   whileTap={{ scale: 0.95 }}
-                  style={{ alignSelf: 'flex-start', background: 'none', border: 'none', color: 'rgba(27,31,29,0.4)', fontSize: '12px', cursor: 'pointer', padding: '4px 0', fontWeight: 600, outline: 'none' }}
+                  style={{ alignSelf: 'flex-start', background: 'none', border: 'none', color: 'rgba(24,24,23,0.4)', fontSize: '12px', cursor: 'pointer', padding: '4px 0', fontWeight: 600, outline: 'none' }}
                 >
                   + Add reflection
                 </motion.button>
@@ -280,8 +280,8 @@ function PostAssessmentPrompt({ dimension, score, setActivePage }) {
       transition={{ delay: 0.4, duration: 0.5 }}
       className="card col-span-2"
       style={{
-        background: '#FFFFFF',
-        border: `1px solid rgba(27,31,29,0.08)`,
+        background: '#F7F1E5',
+        border: `1px solid rgba(24,24,23,0.08)`,
         borderLeft: `4px solid ${meta?.color || '#5c8fa8'}`,
         padding: '24px',
         marginTop: '16px'
@@ -292,7 +292,7 @@ function PostAssessmentPrompt({ dimension, score, setActivePage }) {
           <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 6 }}>
             Where to start
           </div>
-          <h2 style={{ margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontSize: '20px', fontWeight: 700, color: '#1B1D1D', lineHeight: 1.3 }}>
+          <h2 style={{ margin: 0, fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '20px', fontWeight: 700, color: '#181817', lineHeight: 1.3 }}>
             Your {dimension.label} could use some attention.
           </h2>
           <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6 }}>
@@ -308,16 +308,16 @@ function PostAssessmentPrompt({ dimension, score, setActivePage }) {
         ))}
       </div>
 
-      <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid rgba(27,31,29,0.06)' }}>
+      <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid rgba(24,24,23,0.06)' }}>
         <button
           onClick={() => setActivePage && setActivePage('library')}
           style={{
-            background: 'none', border: '1px solid rgba(27,31,29,0.15)', borderRadius: '8px',
-            padding: '8px 16px', fontSize: '13px', fontWeight: 600, color: '#1B1D1D',
+            background: 'none', border: '1px solid rgba(24,24,23,0.15)', borderRadius: '8px',
+            padding: '8px 16px', fontSize: '13px', fontWeight: 600, color: '#181817',
             cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8,
             transition: 'all 0.15s ease'
           }}
-          onMouseOver={e => e.currentTarget.style.background = 'rgba(27,31,29,0.04)'}
+          onMouseOver={e => e.currentTarget.style.background = 'rgba(24,24,23,0.04)'}
           onMouseOut={e => e.currentTarget.style.background = 'none'}
         >
           📚 Browse the full Library
@@ -338,12 +338,12 @@ function MiniResourceCard({ resource }) {
         rel="noopener noreferrer"
         style={{
           display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px',
-          background: 'rgba(27,31,29,0.02)', border: '1px solid rgba(27,31,29,0.08)',
+          background: 'rgba(24,24,23,0.02)', border: '1px solid rgba(24,24,23,0.08)',
           borderRadius: '10px', textDecoration: 'none', color: 'inherit',
           transition: 'background 0.15s ease'
         }}
-        onMouseOver={e => e.currentTarget.style.background = 'rgba(27,31,29,0.05)'}
-        onMouseOut={e => e.currentTarget.style.background = 'rgba(27,31,29,0.02)'}
+        onMouseOver={e => e.currentTarget.style.background = 'rgba(24,24,23,0.05)'}
+        onMouseOut={e => e.currentTarget.style.background = 'rgba(24,24,23,0.02)'}
       >
         <img
           src={coverUrlWithFallback(resource.coverImageUrl)}
@@ -353,7 +353,7 @@ function MiniResourceCard({ resource }) {
         />
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>📚 Book</div>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#1B1D1D', lineHeight: 1.3, marginTop: 2 }}>{resource.title}</div>
+          <div style={{ fontSize: '13px', fontWeight: 700, color: '#181817', lineHeight: 1.3, marginTop: 2 }}>{resource.title}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: 2 }}>{resource.author}</div>
         </div>
       </a>
@@ -365,7 +365,7 @@ function MiniResourceCard({ resource }) {
     return (
       <div
         style={{
-          background: 'rgba(27,31,29,0.02)', border: '1px solid rgba(27,31,29,0.08)',
+          background: 'rgba(24,24,23,0.02)', border: '1px solid rgba(24,24,23,0.08)',
           borderRadius: '10px', overflow: 'hidden'
         }}
       >
@@ -391,7 +391,7 @@ function MiniResourceCard({ resource }) {
                 width: 36, height: 36, borderRadius: '50%', background: 'rgba(255,255,255,0.9)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center'
               }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#1B1D1D"><path d="M8 5v14l11-7z"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#181817"><path d="M8 5v14l11-7z"/></svg>
               </div>
             </div>
           </div>
@@ -400,7 +400,7 @@ function MiniResourceCard({ resource }) {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
             {resource.type === 'podcast' ? '🎙 Podcast' : '▶ Video'}
           </div>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#1B1D1D', lineHeight: 1.3, marginTop: 2 }}>{resource.title}</div>
+          <div style={{ fontSize: '13px', fontWeight: 700, color: '#181817', lineHeight: 1.3, marginTop: 2 }}>{resource.title}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: 2 }}>{resource.author}</div>
         </div>
       </div>
@@ -415,15 +415,15 @@ function MiniResourceCard({ resource }) {
         rel="noopener noreferrer"
         style={{
           display: 'block', padding: '12px',
-          background: 'rgba(27,31,29,0.02)', border: '1px solid rgba(27,31,29,0.08)',
+          background: 'rgba(24,24,23,0.02)', border: '1px solid rgba(24,24,23,0.08)',
           borderRadius: '10px', textDecoration: 'none', color: 'inherit',
           transition: 'background 0.15s ease'
         }}
-        onMouseOver={e => e.currentTarget.style.background = 'rgba(27,31,29,0.05)'}
-        onMouseOut={e => e.currentTarget.style.background = 'rgba(27,31,29,0.02)'}
+        onMouseOver={e => e.currentTarget.style.background = 'rgba(24,24,23,0.05)'}
+        onMouseOut={e => e.currentTarget.style.background = 'rgba(24,24,23,0.02)'}
       >
         <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>📄 Article</div>
-        <div style={{ fontSize: '13px', fontWeight: 700, color: '#1B1D1D', lineHeight: 1.3, marginTop: 2 }}>{resource.title}</div>
+        <div style={{ fontSize: '13px', fontWeight: 700, color: '#181817', lineHeight: 1.3, marginTop: 2 }}>{resource.title}</div>
         <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: 2 }}>{resource.author}</div>
         <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 4 }}>Read →</div>
       </a>

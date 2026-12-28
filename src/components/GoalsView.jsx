@@ -5,15 +5,15 @@ import { db } from '../firebase-config';
 import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
 
 const CATEGORY_STYLES = {
-  mental_health:        { color: '#7a5c8b', rgb: '122,92,139' },
-  physical_health:      { color: '#5c7a5c', rgb: '92,122,92' },
-  career_finances:      { color: '#c9a96e', rgb: '201,169,110' },
-  life_vision:          { color: '#5c8fa8', rgb: '92,143,168' },
-  personal_development: { color: '#8b3a2a', rgb: '139,58,42' },
-  spirituality:         { color: '#8b7a3a', rgb: '139,122,58' },
-  creativity:           { color: '#5c8a8a', rgb: '92,138,138' },
-  relationships:        { color: '#a8745c', rgb: '168,116,92' },
-  default:              { color: '#FF6B35', rgb: '255,107,53' }
+  mental_health:        { color: '#4969BA', rgb: '73,105,186' },
+  physical_health:      { color: '#173D32', rgb: '23,61,50' },
+  career_finances:      { color: '#F4BC39', rgb: '244,188,57' },
+  life_vision:          { color: '#4969BA', rgb: '73,105,186' },
+  personal_development: { color: '#70172C', rgb: '112,23,44' },
+  spirituality:         { color: '#E56D3D', rgb: '229,109,61' },
+  creativity:           { color: '#173D32', rgb: '23,61,50' },
+  relationships:        { color: '#DCA2C2', rgb: '220,162,194' },
+  default:              { color: '#E56D3D', rgb: '229,109,61' }
 };
 
 function TaskCheckbox({ done, onToggle }) {
@@ -36,7 +36,7 @@ function TaskCheckbox({ done, onToggle }) {
           <motion.svg width="12" height="10" viewBox="0 0 12 10">
             <motion.path
               d="M1 5L4.5 8.5L11 1"
-              stroke="#1B1F3B" strokeWidth="2.5"
+              stroke="#173D32" strokeWidth="2.5"
               strokeLinecap="round" strokeLinejoin="round"
               fill="none"
               initial={{ pathLength: 0 }}
@@ -55,7 +55,7 @@ function SubgoalRow({ subgoal, onToggle }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', marginBottom: '8px' }}>
       <TaskCheckbox done={subgoal.completed} onToggle={onToggle} />
-      <span className="card-body" style={{ color: subgoal.completed ? 'var(--text-secondary)' : 'white', textDecoration: subgoal.completed ? 'line-through' : 'none', margin: 0, fontSize: '14px' }}>
+      <span className="card-body" style={{ color: subgoal.completed ? 'var(--text-secondary)' : 'var(--text-primary)', textDecoration: subgoal.completed ? 'line-through' : 'none', margin: 0, fontSize: '14px' }}>
         {subgoal.title}
       </span>
     </div>
@@ -237,16 +237,16 @@ export default function GoalsView({ user }) {
     <div className="content-wrap" style={{ paddingBottom: '80px' }}>
       <div className="hud-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <h1 className="page-title" style={{ fontSize: '32px', fontWeight: 700, fontFamily: "'Playfair Display', Georgia, serif", color: '#1B1D1D', margin: 0 }}>Goals Map.</h1>
+          <h1 className="page-title" style={{ fontSize: '32px', fontWeight: 700, fontFamily: "'Noto Serif Display', Georgia, serif", color: '#181817', margin: 0 }}>Goals Map.</h1>
           <div className="text-meta" style={{ marginTop: '4px', color: 'var(--text-secondary)', fontSize: '13px' }}>Your personal goals. Experiments are optional and separate; nothing here enrols you automatically.</div>
         </div>
         <button className="btn-primary" onClick={() => setIsAddingGoal(true)} style={{ padding: '10px 18px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, border: 'none', cursor: 'pointer' }}>+ Add Goal</button>
       </div>
 
       {goals.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '64px 0', border: '1px dashed rgba(27,31,29,0.15)', borderRadius: '16px', marginTop: '20px' }}>
+        <div style={{ textAlign: 'center', padding: '64px 0', border: '1px dashed rgba(24,24,23,0.15)', borderRadius: '16px', marginTop: '20px' }}>
           <div style={{ fontSize: '32px', marginBottom: '16px', opacity: 0.5 }}>🎯</div>
-          <div style={{ fontSize: '16px', fontWeight: 600, color: '#1B1D1D' }}>No active goals found</div>
+          <div style={{ fontSize: '16px', fontWeight: 600, color: '#181817' }}>No active goals found</div>
           <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: '4px', marginBottom: '24px' }}>Write down your first target goal.</div>
           <button className="btn-primary" onClick={() => setIsAddingGoal(true)} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
             Create your first goal
@@ -260,7 +260,7 @@ export default function GoalsView({ user }) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               style={{
-                background: '#FFFFFF',
+                background: '#F7F1E5',
                 border: '1px solid var(--border)',
                 borderRadius: '16px',
                 padding: '24px'
@@ -288,8 +288,8 @@ export default function GoalsView({ user }) {
                       whileTap={{ scale: 0.98 }}
                       onClick={() => setExpandedGoalId(goal.id)}
                       style={{
-                        background: 'rgba(27,31,29,0.02)',
-                        border: '1px solid rgba(27,31,29,0.06)',
+                        background: 'rgba(24,24,23,0.02)',
+                        border: '1px solid rgba(24,24,23,0.06)',
                         borderRadius: '12px',
                         padding: '16px',
                         cursor: 'pointer',
@@ -310,7 +310,7 @@ export default function GoalsView({ user }) {
                         {goal.icon}
                       </div>
                       <div>
-                        <h4 style={{ fontSize: '15px', fontWeight: 600, color: '#1B1D1D', margin: '0 0 4px' }}>{goal.title}</h4>
+                        <h4 style={{ fontSize: '15px', fontWeight: 600, color: '#181817', margin: '0 0 4px' }}>{goal.title}</h4>
                         <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{blurb}</div>
                       </div>
                     </motion.div>
@@ -347,13 +347,13 @@ export default function GoalsView({ user }) {
                     bottom:0, 
                     left: isMobile ? 0 : '240px', 
                     right:0, 
-                    background:'#FFFFFF', 
+                    background:'#F7F1E5', 
                     borderRadius:'24px 24px 0 0', 
                     zIndex:500, 
                     padding:'32px', 
                     maxHeight:'75vh', 
                     overflowY:'auto', 
-                    boxShadow: '0 -8px 24px rgba(27,31,29,0.06)',
+                    boxShadow: '0 -8px 24px rgba(24,24,23,0.06)',
                     borderTop: `3px solid ${catStyle.color}` 
                   }}
                 >
@@ -369,7 +369,7 @@ export default function GoalsView({ user }) {
                         {activeGoal.icon}
                       </div>
                       <div>
-                        <h2 className="page-title" style={{ margin: 0, fontSize: '22px', color: '#1B1D1D', fontFamily: "'Playfair Display', Georgia, serif" }}>{activeGoal.title}</h2>
+                        <h2 className="page-title" style={{ margin: 0, fontSize: '22px', color: '#181817', fontFamily: "'Noto Serif Display', Georgia, serif" }}>{activeGoal.title}</h2>
                         {activeGoal.description && (
                           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '4px 0 0', fontStyle: 'italic' }}>
                             "{activeGoal.description}"
@@ -382,7 +382,7 @@ export default function GoalsView({ user }) {
                         setExpandedGoalId(null);
                         setIsAddingSubgoal(false);
                       }}
-                      style={{ background: 'transparent', border: 'none', color: 'rgba(27,31,29,0.4)', cursor: 'pointer', fontSize: '24px' }}
+                      style={{ background: 'transparent', border: 'none', color: 'rgba(24,24,23,0.4)', cursor: 'pointer', fontSize: '24px' }}
                     >
                       &times;
                     </button>
@@ -422,7 +422,7 @@ export default function GoalsView({ user }) {
                         placeholder="Enter step name... (e.g. Draft outline)"
                         value={newSubgoalTitle}
                         onChange={e => setNewSubgoalTitle(e.target.value)}
-                        style={{ flex: 1, background: 'rgba(27,31,29,0.01)', border: '1px solid rgba(27,31,29,0.12)', color: '#1B1D1D', padding: '12px', borderRadius: '8px', outline: 'none', fontSize: '14px' }}
+                        style={{ flex: 1, background: 'rgba(24,24,23,0.01)', border: '1px solid rgba(24,24,23,0.12)', color: '#181817', padding: '12px', borderRadius: '8px', outline: 'none', fontSize: '14px' }}
                         required
                       />
                       <button type="submit" className="btn-primary" style={{ padding: '0 16px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 600 }}>Save</button>
@@ -455,9 +455,9 @@ export default function GoalsView({ user }) {
               variants={slideUp}
               initial="hidden" animate="visible" exit="exit"
               className="card modal"
-              style={{ width: '90%', maxWidth: '420px', padding:'32px', background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)', position: 'relative', opacity: 1, y: 0 }}
+              style={{ width: '90%', maxWidth: '420px', padding:'32px', background: '#F7F1E5', border: '1px solid rgba(24,24,23,0.08)', position: 'relative', opacity: 1, y: 0 }}
             >
-              <h2 className="card-title" style={{ marginBottom: '20px', fontSize: '20px', color: '#1B1D1D', fontWeight: 700 }}>Create New Goal</h2>
+              <h2 className="card-title" style={{ marginBottom: '20px', fontSize: '20px', color: '#181817', fontWeight: 700 }}>Create New Goal</h2>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <div>
@@ -467,7 +467,7 @@ export default function GoalsView({ user }) {
                     placeholder="e.g. Run 10K without stopping"
                     value={newGoal.title}
                     onChange={e => setNewGoal({...newGoal, title: e.target.value})}
-                    style={{ width: '100%', background: 'rgba(27,31,29,0.01)', border: '1px solid rgba(27,31,29,0.12)', color: '#1B1D1D', padding: '12px', borderRadius: '8px', outline: 'none', boxSizing: 'border-box' }}
+                    style={{ width: '100%', background: 'rgba(24,24,23,0.01)', border: '1px solid rgba(24,24,23,0.12)', color: '#181817', padding: '12px', borderRadius: '8px', outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
                 
@@ -485,9 +485,9 @@ export default function GoalsView({ user }) {
                           cursor: 'pointer', 
                           border: '1px solid', 
                           textAlign: 'center',
-                          borderColor: newGoal.area === area ? 'var(--amber)' : 'rgba(27,31,29,0.1)', 
-                          background: newGoal.area === area ? '#E6ECE8' : 'rgba(27,31,29,0.02)', 
-                          color: newGoal.area === area ? 'var(--amber)' : '#1B1D1D',
+                          borderColor: newGoal.area === area ? 'var(--amber)' : 'rgba(24,24,23,0.1)', 
+                          background: newGoal.area === area ? '#E8DCCB' : 'rgba(24,24,23,0.02)', 
+                          color: newGoal.area === area ? 'var(--amber)' : '#181817',
                           transition: 'all 0.15s ease',
                           fontWeight: newGoal.area === area ? 600 : 400
                         }}
@@ -505,7 +505,7 @@ export default function GoalsView({ user }) {
                     placeholder="Why is this goal important to you?"
                     value={newGoal.description}
                     onChange={e => setNewGoal({...newGoal, description: e.target.value})}
-                    style={{ width: '100%', background: 'rgba(27,31,29,0.01)', border: '1px solid rgba(27,31,29,0.12)', color: '#1B1D1D', padding: '12px', borderRadius: '8px', outline: 'none', resize: 'none', boxSizing: 'border-box' }}
+                    style={{ width: '100%', background: 'rgba(24,24,23,0.01)', border: '1px solid rgba(24,24,23,0.12)', color: '#181817', padding: '12px', borderRadius: '8px', outline: 'none', resize: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
 

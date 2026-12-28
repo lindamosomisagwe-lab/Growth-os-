@@ -77,7 +77,23 @@ service cloud.firestore {
       allow update, delete: if isOwner(resource.data.userId);
     }
 
-    // Default — deny everything not explicitly allowed
+    // First Draft waitlist: anyone may join, nobody may read the list
+    // through the client. Entries are reviewed in the Firebase Console.
+    match /waitlist/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['email', 'betaInterest', 'marketingConsent', 'source', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() >= 3
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.betaInterest is bool
+        && request.resource.data.marketingConsent is bool
+        && request.resource.data.source == 'landing'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // Default: deny everything not explicitly allowed
     match /{document=**} {
       allow read, write: if false;
     }

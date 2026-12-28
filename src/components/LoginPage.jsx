@@ -59,7 +59,7 @@ export default function LoginPage() {
         {/* Logo and Wordmark */}
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <div style={{
-            fontFamily: "'Playfair Display', Georgia, serif",
+            fontFamily: "'Noto Serif Display', Georgia, serif",
             fontSize: '32px',
             fontWeight: '600',
             color: 'var(--text-primary)',
@@ -81,10 +81,10 @@ export default function LoginPage() {
         <div style={{
           background: 'var(--bg-card)',
           border: '1px solid var(--border)',
-          borderTop: '3px solid #607A66', // Sage accent border
+          borderTop: '3px solid #173D32', // Sage accent border
           borderRadius: '12px',
           padding: '32px',
-          boxShadow: '0 4px 20px rgba(27,31,29,0.04)'
+          boxShadow: '0 4px 20px rgba(24,24,23,0.04)'
         }}>
 
           {/* Google button */}
@@ -94,8 +94,8 @@ export default function LoginPage() {
             style={{
               width: '100%',
               padding: '12px',
-              background: '#FFFFFF',
-              border: '1px solid rgba(27,31,29,0.15)',
+              background: '#F7F1E5',
+              border: '1px solid rgba(24,24,23,0.15)',
               borderRadius: '8px',
               fontSize: '14px',
               fontWeight: '600',
@@ -108,8 +108,8 @@ export default function LoginPage() {
               marginBottom: '20px',
               transition: 'all 0.15s ease'
             }}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(27,31,29,0.02)'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#FFFFFF'}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(24,24,23,0.02)'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F7F1E5'}
           >
             <svg width="18" height="18" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -148,16 +148,16 @@ export default function LoginPage() {
                 required
                 style={{
                   width: '100%', padding: '11px 14px',
-                  background: 'rgba(27,31,29,0.02)',
-                  border: '1px solid rgba(27,31,29,0.12)',
+                  background: 'rgba(24,24,23,0.02)',
+                  border: '1px solid rgba(24,24,23,0.12)',
                   borderRadius: '8px',
                   fontSize: '14px', color: 'var(--text-primary)',
                   outline: 'none',
                   boxSizing: 'border-box',
                   transition: 'border-color 0.15s ease'
                 }}
-                onFocus={e => e.target.style.borderColor = '#607A66'}
-                onBlur={e => e.target.style.borderColor = 'rgba(27,31,29,0.12)'}
+                onFocus={e => e.target.style.borderColor = '#173D32'}
+                onBlur={e => e.target.style.borderColor = 'rgba(24,24,23,0.12)'}
               />
             </div>
 
@@ -178,16 +178,16 @@ export default function LoginPage() {
                   required
                   style={{
                     width: '100%', padding: '11px 40px 11px 14px',
-                    background: 'rgba(27,31,29,0.02)',
-                    border: '1px solid rgba(27,31,29,0.12)',
+                    background: 'rgba(24,24,23,0.02)',
+                    border: '1px solid rgba(24,24,23,0.12)',
                     borderRadius: '8px',
                     fontSize: '14px', color: 'var(--text-primary)',
                     outline: 'none',
                     boxSizing: 'border-box',
                     transition: 'border-color 0.15s ease'
                   }}
-                  onFocus={e => e.target.style.borderColor = '#607A66'}
-                  onBlur={e => e.target.style.borderColor = 'rgba(27,31,29,0.12)'}
+                  onFocus={e => e.target.style.borderColor = '#173D32'}
+                  onBlur={e => e.target.style.borderColor = 'rgba(24,24,23,0.12)'}
                 />
                 <button
                   type="button"
@@ -218,8 +218,8 @@ export default function LoginPage() {
               <div style={{
                 fontSize: '13px', color: 'var(--rose)',
                 marginBottom: '16px', padding: '10px 14px',
-                background: 'rgba(196,89,106,0.06)',
-                borderRadius: '6px', border: '1px solid rgba(196,89,106,0.15)'
+                background: 'rgba(112,23,44,0.06)',
+                borderRadius: '6px', border: '1px solid rgba(112,23,44,0.15)'
               }}>
                 {error}
               </div>
@@ -230,15 +230,15 @@ export default function LoginPage() {
               disabled={loading}
               style={{
                 width: '100%', padding: '13px',
-                background: '#607A66',
+                background: '#173D32',
                 border: 'none', borderRadius: '8px',
                 fontSize: '14px', fontWeight: '600',
-                color: '#FFFFFF', cursor: 'pointer',
+                color: '#F7F1E5', cursor: 'pointer',
                 transition: 'all 0.15s ease',
                 opacity: loading ? 0.7 : 1
               }}
-              onMouseEnter={e => e.currentTarget.style.backgroundColor = '#4F6654'}
-              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#607A66'}
+              onMouseEnter={e => e.currentTarget.style.backgroundColor = '#70172C'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#173D32'}
             >
               {loading ? 'Signing in...' : 'Sign in →'}
             </button>
@@ -251,7 +251,7 @@ export default function LoginPage() {
           }}>
             Don't have an account?{' '}
             <Link to="/signup" style={{
-              color: '#607A66', textDecoration: 'none', fontWeight: '600'
+              color: '#173D32', textDecoration: 'none', fontWeight: '600'
             }}>
               Start free
             </Link>
