@@ -594,49 +594,49 @@ export const DIMENSION_META = {
   mental_health: {
     label: "Mental Health",
     icon: "🧠",
-    color: "#8B7FD4",
+    color: "#4969BA",
     description: "Mind, mood & emotional wellbeing"
   },
   physical_health: {
     label: "Physical Health",
     icon: "💪",
-    color: "#4CAF82",
+    color: "#173D32",
     description: "Body, movement & longevity"
   },
   career_finances: {
     label: "Career & Finances",
     icon: "💼",
-    color: "#607A66",
+    color: "#F4BC39",
     description: "Work, wealth & career growth"
   },
   life_vision: {
     label: "Life Vision",
     icon: "🌟",
-    color: "#E6A93B",
+    color: "#4969BA",
     description: "Purpose, direction & meaning"
   },
   personal_development: {
     label: "Personal Development",
     icon: "📈",
-    color: "#5BA4CF",
+    color: "#70172C",
     description: "Habits, mindset & growth"
   },
   spirituality: {
     label: "Spirituality",
     icon: "✨",
-    color: "#9B7ED4",
+    color: "#E56D3D",
     description: "Inner peace & deeper meaning"
   },
   creativity: {
     label: "Creativity",
     icon: "🎨",
-    color: "#E86C7A",
+    color: "#DCA2C2",
     description: "Art, expression & creative flow"
   },
   relationships: {
     label: "Relationships",
     icon: "❤️",
-    color: "#D46B6B",
+    color: "#70172C",
     description: "Love, connection & belonging"
   },
 };

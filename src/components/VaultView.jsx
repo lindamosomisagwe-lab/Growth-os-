@@ -33,7 +33,7 @@ const AnimatedEnvelope = () => {
           style={{
             position: 'absolute', inset: '-16px',
             borderRadius: '20px',
-            background: 'radial-gradient(ellipse at 50% 60%, rgba(196,89,106,0.10) 0%, transparent 70%)',
+            background: 'rgba(220,162,194,0.18)',
             pointerEvents: 'none',
             zIndex: 0,
           }}
@@ -41,15 +41,15 @@ const AnimatedEnvelope = () => {
 
         <svg viewBox="0 0 160 116" width="160" height="116" style={{ overflow: 'visible', position: 'relative', zIndex: 1 }}>
           {/* Drop shadow */}
-          <ellipse cx="80" cy="120" rx="52" ry="7" fill="rgba(27,31,29,0.07)" />
+          <ellipse cx="80" cy="120" rx="52" ry="7" fill="rgba(24,24,23,0.07)" />
 
           {/* Envelope body */}
           <rect x="6" y="34" width="148" height="76" rx="7" ry="7"
-            fill="#FDFAF5" stroke="#1B1D1D" strokeWidth="1.5" />
+            fill="#FDFAF5" stroke="#181817" strokeWidth="1.5" />
 
           {/* Inner crease lines (bottom V) */}
-          <line x1="6" y1="110" x2="66" y2="72" stroke="rgba(27,31,29,0.10)" strokeWidth="1" />
-          <line x1="154" y1="110" x2="94" y2="72" stroke="rgba(27,31,29,0.10)" strokeWidth="1" />
+          <line x1="6" y1="110" x2="66" y2="72" stroke="rgba(24,24,23,0.10)" strokeWidth="1" />
+          <line x1="154" y1="110" x2="94" y2="72" stroke="rgba(24,24,23,0.10)" strokeWidth="1" />
 
           {/* Envelope flap — lifts open on hover */}
           <motion.path
@@ -58,7 +58,7 @@ const AnimatedEnvelope = () => {
               : 'M6,34 L80,72 L154,34'    // closed — flap points down
             }
             fill={hovered ? '#F0EBE0' : '#EAE3D6'}
-            stroke="#1B1D1D"
+            stroke="#181817"
             strokeWidth="1.5"
             strokeLinejoin="round"
             transition={{ duration: 0.52, ease: [0.4, 0, 0.2, 1] }}
@@ -76,7 +76,7 @@ const AnimatedEnvelope = () => {
             {/* Outer decorative ring */}
             <circle cx="80" cy="62" r="17" fill="none" stroke="#A3404F" strokeWidth="0.8" strokeDasharray="3 3" />
             {/* Seal body */}
-            <circle cx="80" cy="62" r="14" fill="#C4596A" stroke="#A3404F" strokeWidth="1" />
+            <circle cx="80" cy="62" r="14" fill="#70172C" stroke="#A3404F" strokeWidth="1" />
             {/* Petal spokes */}
             {[0, 45, 90, 135, 180, 225, 270, 315].map(angle => {
               const rad = (angle * Math.PI) / 180;
@@ -92,7 +92,7 @@ const AnimatedEnvelope = () => {
             {/* Seal letter */}
             <text x="80" y="67" textAnchor="middle"
               fill="white" fontSize="12" fontWeight="800"
-              fontFamily="'Playfair Display', Georgia, serif"
+              fontFamily="'Noto Serif Display', Georgia, serif"
               style={{ userSelect: 'none' }}
             >
               V
@@ -102,7 +102,7 @@ const AnimatedEnvelope = () => {
           {/* Divider line when open */}
           <motion.line
             x1="6" y1="72" x2="154" y2="72"
-            stroke="rgba(27,31,29,0.07)" strokeWidth="1"
+            stroke="rgba(24,24,23,0.07)" strokeWidth="1"
             animate={{ opacity: hovered ? 1 : 0 }}
             transition={{ duration: 0.3 }}
           />
@@ -210,7 +210,7 @@ export default function VaultView({ user }) {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
         <div>
-          <h1 style={{ fontSize: '32px', fontWeight: 700, fontFamily: "'Playfair Display', Georgia, serif", color: '#1B1D1D', margin: 0 }}>
+          <h1 style={{ fontSize: '32px', fontWeight: 700, fontFamily: "'Noto Serif Display', Georgia, serif", color: '#181817', margin: 0 }}>
             Time Vault
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '4px' }}>
@@ -218,11 +218,11 @@ export default function VaultView({ user }) {
           </p>
         </div>
         <motion.button
-          whileHover={{ scale: 1.02, backgroundColor: 'rgba(96,122,102,0.08)' }}
+          whileHover={{ scale: 1.02, backgroundColor: 'rgba(23,61,50,0.08)' }}
           whileTap={{ scale: 0.98 }}
           onClick={() => setShowModal(true)}
           style={{
-            border: '1px solid rgba(96,122,102,0.3)', background: 'transparent', color: '#607A66',
+            border: '1px solid rgba(23,61,50,0.3)', background: 'transparent', color: '#173D32',
             padding: '10px 16px', borderRadius: '8px', fontSize: '14px', fontWeight: 600,
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
           }}
@@ -234,14 +234,14 @@ export default function VaultView({ user }) {
       {/* Letter List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {letters.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '64px 0', border: '1px dashed rgba(27,31,29,0.15)', borderRadius: '16px', background: 'rgba(27,31,29,0.01)' }}>
+          <div style={{ textAlign: 'center', padding: '64px 0', border: '1px dashed rgba(24,24,23,0.15)', borderRadius: '16px', background: 'rgba(24,24,23,0.01)' }}>
             <div style={{ fontSize: '36px', marginBottom: '16px', opacity: 0.5 }}>📭</div>
-            <div style={{ fontSize: '16px', fontWeight: 600, color: '#1B1D1D' }}>Your vault is empty</div>
+            <div style={{ fontSize: '16px', fontWeight: 600, color: '#181817' }}>Your vault is empty</div>
             <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: '4px', marginBottom: '24px' }}>Seal your first memory today.</div>
             <motion.button
               whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
               onClick={() => setShowModal(true)}
-              style={{ background: 'rgba(96,122,102,0.12)', color: '#607A66', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: 600 }}
+              style={{ background: 'rgba(23,61,50,0.12)', color: '#173D32', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: 600 }}
             >
               Write your first letter
             </motion.button>
@@ -261,12 +261,12 @@ export default function VaultView({ user }) {
               <motion.div
                 key={letter.id}
                 onClick={() => handleOpenLetter(letter)}
-                whileHover={isReady || isOpened ? { scale: 1.01, backgroundColor: 'rgba(27,31,29,0.01)' } : {}}
+                whileHover={isReady || isOpened ? { scale: 1.01, backgroundColor: 'rgba(24,24,23,0.01)' } : {}}
                 whileTap={isReady || isOpened ? { scale: 0.99 } : {}}
                 style={{
-                  background: '#FFFFFF',
-                  border: `1px solid ${isReady ? '#E6DCC3' : 'rgba(27,31,29,0.08)'}`,
-                  borderLeft: `4px solid ${isOpened ? '#607A66' : isReady ? '#C9A96E' : '#C4596A'}`,
+                  background: '#F7F1E5',
+                  border: `1px solid ${isReady ? '#E6DCC3' : 'rgba(24,24,23,0.08)'}`,
+                  borderLeft: `4px solid ${isOpened ? '#173D32' : isReady ? '#C9A96E' : '#70172C'}`,
                   borderRadius: '12px', padding: '20px',
                   cursor: isReady || isOpened ? 'pointer' : 'default',
                   display: 'flex', gap: '16px',
@@ -276,25 +276,25 @@ export default function VaultView({ user }) {
                 {/* Box label */}
                 <div style={{
                   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                  background: 'rgba(27,31,29,0.02)', border: '1px solid rgba(27,31,29,0.08)',
+                  background: 'rgba(24,24,23,0.02)', border: '1px solid rgba(24,24,23,0.08)',
                   borderRadius: '6px', width: '56px', height: '56px', flexShrink: 0,
                 }}>
-                  <div style={{ fontSize: '9px', color: '#607A66', fontWeight: 800, letterSpacing: '0.05em' }}>BOX</div>
-                  <div style={{ fontSize: '16px', fontWeight: 800, color: '#1B1D1D', fontFamily: 'monospace' }}>#{boxNum}</div>
+                  <div style={{ fontSize: '9px', color: '#173D32', fontWeight: 800, letterSpacing: '0.05em' }}>BOX</div>
+                  <div style={{ fontSize: '16px', fontWeight: 800, color: '#181817', fontFamily: 'monospace' }}>#{boxNum}</div>
                 </div>
 
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '11px', color: isOpened ? '#607A66' : isReady ? '#C9A96E' : '#C4596A', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '4px' }}>
+                  <div style={{ fontSize: '11px', color: isOpened ? '#173D32' : isReady ? '#C9A96E' : '#70172C', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '4px' }}>
                     {isOpened ? 'UNLOCKED' : isReady ? 'READY TO CLAIM' : 'SEALED'} · {letter.targetDate.toLocaleDateString()}
                   </div>
-                  <div style={{ fontSize: '16px', fontWeight: 700, color: '#1B1D1D', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '16px', fontWeight: 700, color: '#181817', marginBottom: '8px' }}>
                     {letter.subject}
                   </div>
 
                   {letter.computedStatus === 'sealed' && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div style={{ flex: 1, height: '4px', background: 'rgba(27,31,29,0.06)', borderRadius: '2px', overflow: 'hidden' }}>
-                        <div style={{ height: '100%', background: '#C4596A', width: `${pct}%`, transition: 'width 0.6s ease' }} />
+                      <div style={{ flex: 1, height: '4px', background: 'rgba(24,24,23,0.06)', borderRadius: '2px', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', background: '#70172C', width: `${pct}%`, transition: 'width 0.6s ease' }} />
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                         {Math.ceil((targetTime - nowTime) / 86400000)}d left
@@ -326,13 +326,13 @@ export default function VaultView({ user }) {
             <motion.div
               initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '100%', opacity: 0 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              style={{ background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.12)', borderBottom: 'none', padding: '32px 24px 48px', borderTopLeftRadius: 24, borderTopRightRadius: 24, width: '100%', maxWidth: 640, position: 'relative', zIndex: 101 }}
+              style={{ background: '#F7F1E5', border: '1px solid rgba(24,24,23,0.12)', borderBottom: 'none', padding: '32px 24px 48px', borderTopLeftRadius: 24, borderTopRightRadius: 24, width: '100%', maxWidth: 640, position: 'relative', zIndex: 101 }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#1B1D1D', fontFamily: "'Playfair Display', Georgia, serif" }}>
+                <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#181817', fontFamily: "'Noto Serif Display', Georgia, serif" }}>
                   Seal a Letter in the Vault
                 </h3>
-                <button onClick={() => setShowModal(false)} style={{ background: 'transparent', border: 'none', color: 'rgba(27,31,29,0.4)', cursor: 'pointer', fontSize: '24px' }}>&times;</button>
+                <button onClick={() => setShowModal(false)} style={{ background: 'transparent', border: 'none', color: 'rgba(24,24,23,0.4)', cursor: 'pointer', fontSize: '24px' }}>&times;</button>
               </div>
 
               <input
@@ -352,7 +352,7 @@ export default function VaultView({ user }) {
                 <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', overflowX: 'auto', paddingBottom: '4px' }}>
                   {[[3, '3 Months'], [6, '6 Months'], [12, '1 Year'], [24, '2 Years']].map(([months, label]) => (
                     <button key={months} onClick={() => setPresetDate(months)}
-                      style={{ flexShrink: 0, background: 'rgba(27,31,29,0.02)', border: '1px solid rgba(27,31,29,0.08)', padding: '6px 14px', borderRadius: '16px', color: '#1B1D1D', fontSize: '13px', cursor: 'pointer', outline: 'none' }}>
+                      style={{ flexShrink: 0, background: 'rgba(24,24,23,0.02)', border: '1px solid rgba(24,24,23,0.08)', padding: '6px 14px', borderRadius: '16px', color: '#181817', fontSize: '13px', cursor: 'pointer', outline: 'none' }}>
                       {label}
                     </button>
                   ))}
@@ -366,8 +366,8 @@ export default function VaultView({ user }) {
                 disabled={!subject || !body || !revealDateStr || isSaving}
                 style={{
                   width: '100%', padding: '16px', borderRadius: '12px', border: 'none',
-                  background: subject && body && revealDateStr ? '#1B1D1D' : 'rgba(27,31,29,0.1)',
-                  color: subject && body && revealDateStr ? '#FFFFFF' : 'rgba(27,31,29,0.3)',
+                  background: subject && body && revealDateStr ? '#181817' : 'rgba(24,24,23,0.1)',
+                  color: subject && body && revealDateStr ? '#F7F1E5' : 'rgba(24,24,23,0.3)',
                   fontSize: '16px', fontWeight: 700,
                   cursor: (!subject || !body || !revealDateStr || isSaving) ? 'not-allowed' : 'pointer',
                   transition: 'all 0.2s ease',
@@ -386,18 +386,18 @@ export default function VaultView({ user }) {
             <motion.div
               initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '100%', opacity: 0 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              style={{ background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.12)', borderBottom: 'none', padding: '32px 24px 48px', borderTopLeftRadius: 24, borderTopRightRadius: 24, width: '100%', maxWidth: 640, maxHeight: '80vh', overflowY: 'auto', position: 'relative', zIndex: 101 }}
+              style={{ background: '#F7F1E5', border: '1px solid rgba(24,24,23,0.12)', borderBottom: 'none', padding: '32px 24px 48px', borderTopLeftRadius: 24, borderTopRightRadius: 24, width: '100%', maxWidth: 640, maxHeight: '80vh', overflowY: 'auto', position: 'relative', zIndex: 101 }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
                 <div>
-                  <div style={{ fontSize: '11px', color: '#607A66', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '4px' }}>UNLOCKED FROM VAULT</div>
-                  <h3 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: '#1B1D1D', fontFamily: "'Playfair Display', Georgia, serif" }}>
+                  <div style={{ fontSize: '11px', color: '#173D32', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '4px' }}>UNLOCKED FROM VAULT</div>
+                  <h3 style={{ margin: 0, fontSize: '22px', fontWeight: 700, color: '#181817', fontFamily: "'Noto Serif Display', Georgia, serif" }}>
                     {selectedLetter.subject}
                   </h3>
                 </div>
-                <button onClick={() => setSelectedLetter(null)} style={{ background: 'transparent', border: 'none', color: 'rgba(27,31,29,0.4)', cursor: 'pointer', fontSize: '24px' }}>&times;</button>
+                <button onClick={() => setSelectedLetter(null)} style={{ background: 'transparent', border: 'none', color: 'rgba(24,24,23,0.4)', cursor: 'pointer', fontSize: '24px' }}>&times;</button>
               </div>
-              <div style={{ fontSize: '15px', color: '#5C615C', lineHeight: 1.7, whiteSpace: 'pre-wrap', fontStyle: 'italic', background: 'rgba(27,31,29,0.01)', padding: '20px', borderRadius: '12px', border: '1px solid rgba(27,31,29,0.06)' }}>
+              <div style={{ fontSize: '15px', color: '#4A4238', lineHeight: 1.7, whiteSpace: 'pre-wrap', fontStyle: 'italic', background: 'rgba(24,24,23,0.01)', padding: '20px', borderRadius: '12px', border: '1px solid rgba(24,24,23,0.06)' }}>
                 "{selectedLetter.body}"
               </div>
             </motion.div>
@@ -410,11 +410,11 @@ export default function VaultView({ user }) {
 
 const modalInputStyle = {
   width: '100%',
-  background: 'rgba(27,31,29,0.01)',
-  border: '1px solid rgba(27,31,29,0.12)',
+  background: 'rgba(24,24,23,0.01)',
+  border: '1px solid rgba(24,24,23,0.12)',
   padding: 14,
   borderRadius: 10,
-  color: '#1B1D1D',
+  color: '#181817',
   marginBottom: 16,
   outline: 'none',
   fontSize: '14px',

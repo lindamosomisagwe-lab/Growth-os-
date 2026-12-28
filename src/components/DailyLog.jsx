@@ -129,15 +129,15 @@ export default function DailyLog({ user }) {
 
   return (
     <div style={{
-      color: "#1B1D1D",
-      fontFamily: "'Inter', sans-serif",
+      color: "#181817",
+      fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
       maxWidth: "640px",
       margin: "0 auto",
       padding: "0 24px 80px",
     }}>
       {/* Header */}
-      <header style={{ marginBottom: "24px", borderBottom: "1px solid rgba(27,31,29,0.08)", paddingBottom: "16px", paddingTop: "32px" }}>
-        <h1 style={{ fontSize: "32px", fontWeight: 700, fontFamily: "'Playfair Display', Georgia, serif", color: "#1B1D1D", margin: 0 }}>
+      <header style={{ marginBottom: "24px", borderBottom: "1px solid rgba(24,24,23,0.08)", paddingBottom: "16px", paddingTop: "32px" }}>
+        <h1 style={{ fontSize: "32px", fontWeight: 700, fontFamily: "'Noto Serif Display', Georgia, serif", color: "#181817", margin: 0 }}>
           Check-in.
         </h1>
         <p style={{ color: "var(--text-secondary)", fontSize: "14px", marginTop: "4px" }}>
@@ -165,8 +165,8 @@ export default function DailyLog({ user }) {
 
       {/* Main Journal Card */}
       <div style={{
-        background: "#FFFFFF",
-        border: "1px solid rgba(27,31,29,0.08)",
+        background: "#F7F1E5",
+        border: "1px solid rgba(24,24,23,0.08)",
         borderRadius: "12px",
         padding: "28px",
         marginBottom: "32px",
@@ -178,7 +178,7 @@ export default function DailyLog({ user }) {
 
         {/* Mood */}
         <section style={{ marginBottom: "24px" }}>
-          <h3 style={{ fontSize: "15px", fontWeight: 600, color: "#1B1D1D", margin: "0 0 12px 0" }}>
+          <h3 style={{ fontSize: "15px", fontWeight: 600, color: "#181817", margin: "0 0 12px 0" }}>
             How is today going? <span style={{fontWeight:400,color:"var(--text-secondary)",fontSize:"12px"}}>(optional, tap again to clear)</span>
           </h3>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -191,15 +191,15 @@ export default function DailyLog({ user }) {
                   style={{
                     flex: 1, minWidth: "80px",
                     padding: "12px 6px",
-                    background: active ? "#1B1D1D" : "transparent",
-                    color: active ? "#FFFFFF" : "#1B1D1D",
-                    border: `1px solid ${active ? "#1B1D1D" : "rgba(27,31,29,0.12)"}`,
+                    background: active ? "#181817" : "transparent",
+                    color: active ? "#F7F1E5" : "#181817",
+                    border: `1px solid ${active ? "#181817" : "rgba(24,24,23,0.12)"}`,
                     borderRadius: "8px", cursor: "pointer", fontSize: "13px", fontWeight: 600,
                     display: "flex", flexDirection: "column", alignItems: "center", gap: "4px",
                     transition: "all 0.15s ease",
                   }}
-                  onMouseEnter={e => { if (!active) e.currentTarget.style.borderColor = "#607A66"; }}
-                  onMouseLeave={e => { if (!active) e.currentTarget.style.borderColor = "rgba(27,31,29,0.12)"; }}
+                  onMouseEnter={e => { if (!active) e.currentTarget.style.borderColor = "#173D32"; }}
+                  onMouseLeave={e => { if (!active) e.currentTarget.style.borderColor = "rgba(24,24,23,0.12)"; }}
                 >
                   <span style={{ fontSize: "20px" }}>{m.emoji}</span>
                   <span>{m.label}</span>
@@ -212,7 +212,7 @@ export default function DailyLog({ user }) {
         {/* Win & Intention */}
         <section style={{ display: "flex", flexDirection: "column", gap: "20px", marginBottom: "24px" }}>
           <div>
-            <h3 style={{ fontSize: "15px", fontWeight: 600, color: "#1B1D1D", margin: "0 0 4px 0" }}>One win from today</h3>
+            <h3 style={{ fontSize: "15px", fontWeight: 600, color: "#181817", margin: "0 0 4px 0" }}>One win from today</h3>
             <p style={{ margin: "0 0 8px 0", fontSize: "12px", color: "var(--text-secondary)", fontStyle: "italic" }}>Even the smallest highlight counts.</p>
             <textarea
               placeholder="e.g. Cleared my desk and made a perfect cup of tea…"
@@ -220,12 +220,12 @@ export default function DailyLog({ user }) {
               onChange={e => setWin(e.target.value)}
               rows={2}
               style={inputStyle}
-              onFocus={e => e.target.style.borderColor = "#607A66"}
-              onBlur={e => e.target.style.borderColor = "rgba(27,31,29,0.12)"}
+              onFocus={e => e.target.style.borderColor = "#173D32"}
+              onBlur={e => e.target.style.borderColor = "rgba(24,24,23,0.12)"}
             />
           </div>
           <div>
-            <h3 style={{ fontSize: "15px", fontWeight: 600, color: "#1B1D1D", margin: "0 0 4px 0" }}>One intention for tomorrow</h3>
+            <h3 style={{ fontSize: "15px", fontWeight: 600, color: "#181817", margin: "0 0 4px 0" }}>One intention for tomorrow</h3>
             <p style={{ margin: "0 0 8px 0", fontSize: "12px", color: "var(--text-secondary)", fontStyle: "italic" }}>Name one single high-impact intention.</p>
             <textarea
               placeholder="e.g. Finalize the project roadmap outline."
@@ -233,8 +233,8 @@ export default function DailyLog({ user }) {
               onChange={e => setIntention(e.target.value)}
               rows={2}
               style={inputStyle}
-              onFocus={e => e.target.style.borderColor = "#607A66"}
-              onBlur={e => e.target.style.borderColor = "rgba(27,31,29,0.12)"}
+              onFocus={e => e.target.style.borderColor = "#173D32"}
+              onBlur={e => e.target.style.borderColor = "rgba(24,24,23,0.12)"}
             />
           </div>
         </section>
@@ -244,7 +244,7 @@ export default function DailyLog({ user }) {
           <button
             onClick={() => setShowMore(true)}
             style={{
-              background: "none", border: "none", color: "#607A66", cursor: "pointer",
+              background: "none", border: "none", color: "#173D32", cursor: "pointer",
               fontStyle: "italic", fontSize: "13px", fontWeight: 600,
               padding: "4px 0", display: "flex", alignItems: "center", gap: "4px",
               outline: "none",
@@ -260,7 +260,7 @@ export default function DailyLog({ user }) {
               exit={{ opacity: 0, height: 0 }}
               style={{ overflow: "hidden" }}
             >
-              <div style={{ padding: "16px", border: "1px dashed rgba(27,31,29,0.12)", borderRadius: "8px", display: "flex", flexDirection: "column", gap: "16px", marginBottom: "16px" }}>
+              <div style={{ padding: "16px", border: "1px dashed rgba(24,24,23,0.12)", borderRadius: "8px", display: "flex", flexDirection: "column", gap: "16px", marginBottom: "16px" }}>
 
                 {/* Hydration */}
                 <div>
@@ -275,9 +275,9 @@ export default function DailyLog({ user }) {
                         onClick={() => setHydration(i + 1 === hydration ? i : i + 1)}
                         style={{
                           flex: "1 0 30px", height: "30px",
-                          border: "1px solid rgba(27,31,29,0.12)", borderRadius: "50%",
-                          background: i < hydration ? "#607A66" : "transparent",
-                          color: i < hydration ? "#FFFFFF" : "rgba(27,31,29,0.3)",
+                          border: "1px solid rgba(24,24,23,0.12)", borderRadius: "50%",
+                          background: i < hydration ? "#173D32" : "transparent",
+                          color: i < hydration ? "#F7F1E5" : "rgba(24,24,23,0.3)",
                           display: "flex", alignItems: "center", justifyContent: "center",
                           padding: 0, cursor: "pointer", fontSize: "12px",
                         }}
@@ -294,7 +294,7 @@ export default function DailyLog({ user }) {
                     <span style={{ fontSize: "13px", fontWeight: 600 }}>Sleep Quality</span>
                     <span style={{ fontSize: "12px", color: "var(--text-secondary)" }}>{sleep} / 10 hrs</span>
                   </div>
-                  <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(parseInt(e.target.value))} style={{ accentColor: "#607A66", width: "100%" }} />
+                  <input type="range" min="1" max="10" value={sleep} onChange={e => setSleep(parseInt(e.target.value))} style={{ accentColor: "#173D32", width: "100%" }} />
                 </div>
 
                 {/* Energy */}
@@ -303,7 +303,7 @@ export default function DailyLog({ user }) {
                     <span style={{ fontSize: "13px", fontWeight: 600 }}>Energy Level</span>
                     <span style={{ fontSize: "12px", color: "var(--text-secondary)" }}>{energy} / 10</span>
                   </div>
-                  <input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(parseInt(e.target.value))} style={{ accentColor: "#607A66", width: "100%" }} />
+                  <input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(parseInt(e.target.value))} style={{ accentColor: "#173D32", width: "100%" }} />
                 </div>
 
                 {/* Notes */}
@@ -335,8 +335,8 @@ export default function DailyLog({ user }) {
           disabled={!hasContent || isSaving}
           style={{
             width: "100%", marginTop: "20px", padding: "13px",
-            background: hasContent ? "#1B1D1D" : "rgba(27,31,29,0.1)",
-            color: hasContent ? "#FFFFFF" : "rgba(27,31,29,0.3)",
+            background: hasContent ? "#181817" : "rgba(24,24,23,0.1)",
+            color: hasContent ? "#F7F1E5" : "rgba(24,24,23,0.3)",
             border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: 700,
             cursor: hasContent ? "pointer" : "not-allowed",
             transition: "all 0.2s ease",
@@ -356,7 +356,7 @@ export default function DailyLog({ user }) {
       {/* Past Entries */}
       {logs.length > 0 && (
         <div>
-          <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "20px", fontWeight: 600, color: "#1B1D1D", marginBottom: "16px" }}>
+          <h3 style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: "20px", fontWeight: 600, color: "#181817", marginBottom: "16px" }}>
             Recent
           </h3>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -369,19 +369,19 @@ export default function DailyLog({ user }) {
                   role="button" tabIndex={0} aria-expanded={isExpanded} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setExpandedLogId(isExpanded?null:log.id);}}} onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
                   style={{
                     padding: "16px 20px", cursor: "pointer",
-                    background: "#FFFFFF",
-                    border: "1px solid rgba(27,31,29,0.08)",
-                    borderLeft: "4px solid #607A66",
+                    background: "#F7F1E5",
+                    border: "1px solid rgba(24,24,23,0.08)",
+                    borderLeft: "4px solid #173D32",
                     borderRadius: "12px", transition: "all 0.2s",
                   }}
-                  onMouseEnter={e => e.currentTarget.style.boxShadow = "0 2px 8px rgba(27,31,29,0.06)"}
+                  onMouseEnter={e => e.currentTarget.style.boxShadow = "0 2px 8px rgba(24,24,23,0.06)"}
                   onMouseLeave={e => e.currentTarget.style.boxShadow = "none"}
                 >
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                       <span style={{ fontSize: "24px" }}>{logMood.emoji}</span>
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: "14px", color: "#1B1D1D" }}>{log.date}</div>
+                        <div style={{ fontWeight: 700, fontSize: "14px", color: "#181817" }}>{log.date}</div>
                         {log.win && !isExpanded && (
                           <div style={{ fontSize: "13px", color: "var(--text-secondary)", marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "360px" }}>
                             {log.win}
@@ -395,21 +395,21 @@ export default function DailyLog({ user }) {
                   </div>
 
                   {isExpanded && (
-                    <div style={{ marginTop: "16px", paddingTop: "16px", borderTop: "1px solid rgba(27,31,29,0.08)", fontSize: "13px", color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <div style={{ marginTop: "16px", paddingTop: "16px", borderTop: "1px solid rgba(24,24,23,0.08)", fontSize: "13px", color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: "12px" }}>
                       {log.win && (
                         <div>
-                          <strong style={{ color: "#1B1D1D", display: "block", marginBottom: "4px" }}>One win from today:</strong>
-                          <div style={{ fontSize: "14px", color: "#5C615C", lineHeight: "1.5" }}>{log.win}</div>
+                          <strong style={{ color: "#181817", display: "block", marginBottom: "4px" }}>One win from today:</strong>
+                          <div style={{ fontSize: "14px", color: "#4A4238", lineHeight: "1.5" }}>{log.win}</div>
                         </div>
                       )}
                       {log.intention && (
                         <div>
-                          <strong style={{ color: "#1B1D1D", display: "block", marginBottom: "4px" }}>Intention for tomorrow:</strong>
-                          <div style={{ fontSize: "14px", color: "#5C615C", lineHeight: "1.5" }}>{log.intention}</div>
+                          <strong style={{ color: "#181817", display: "block", marginBottom: "4px" }}>Intention for tomorrow:</strong>
+                          <div style={{ fontSize: "14px", color: "#4A4238", lineHeight: "1.5" }}>{log.intention}</div>
                         </div>
                       )}
                       {(log.sleep != null || log.energy != null || log.hydration > 0) && (
-                        <div style={{ display: "flex", gap: "16px", background: "rgba(27,31,29,0.02)", padding: "10px 12px", borderRadius: "8px", border: "1px solid rgba(27,31,29,0.05)", flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", gap: "16px", background: "rgba(24,24,23,0.02)", padding: "10px 12px", borderRadius: "8px", border: "1px solid rgba(24,24,23,0.05)", flexWrap: "wrap" }}>
                           {log.sleep != null && <span>💤 <strong>{log.sleep}</strong> hrs</span>}
                           {log.energy != null && <span>⚡ <strong>{log.energy}</strong>/10 energy</span>}
                           {log.hydration > 0 && <span>💧 <strong>{log.hydration}</strong>/8 glasses</span>}
@@ -417,8 +417,8 @@ export default function DailyLog({ user }) {
                       )}
                       {log.note && (
                         <div>
-                          <strong style={{ color: "#1B1D1D", display: "block", marginBottom: "4px" }}>Reflections:</strong>
-                          <div style={{ fontSize: "14px", color: "#5C615C", fontStyle: "italic", lineHeight: "1.5" }}>"{log.note}"</div>
+                          <strong style={{ color: "#181817", display: "block", marginBottom: "4px" }}>Reflections:</strong>
+                          <div style={{ fontSize: "14px", color: "#4A4238", fontStyle: "italic", lineHeight: "1.5" }}>"{log.note}"</div>
                         </div>
                       )}
                     </div>
@@ -435,7 +435,7 @@ export default function DailyLog({ user }) {
         <div style={{ textAlign: "center", padding: "32px 16px", color: "var(--text-muted)" }}>
           <div style={{ fontSize: "36px", marginBottom: "12px" }}>📓</div>
           <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "4px" }}>No entries yet</div>
-          <div style={{ fontSize: "13px" }}>Save your first check-in above to start your streak.</div>
+          <div style={{ fontSize: "13px" }}>Your first check-in will live here. Pick up where you left off, whenever you return.</div>
         </div>
       )}
     </div>
@@ -444,12 +444,12 @@ export default function DailyLog({ user }) {
 
 const inputStyle = {
   width: "100%",
-  background: "rgba(27,31,29,0.01)",
-  border: "1px solid rgba(27,31,29,0.12)",
+  background: "rgba(24,24,23,0.01)",
+  border: "1px solid rgba(24,24,23,0.12)",
   borderRadius: "8px",
   padding: "12px",
   fontSize: "14px",
-  color: "#1B1D1D",
+  color: "#181817",
   outline: "none",
   resize: "none",
   fontFamily: "inherit",

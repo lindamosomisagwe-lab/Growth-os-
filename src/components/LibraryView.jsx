@@ -279,7 +279,7 @@ export default function LibraryView() {
         <div className="library-header-text">
           <h1 className="library-title">Resource Library</h1>
           <p className="library-subtitle">
-            Curated books, videos, and podcasts — organized by the eight dimensions of your life.
+            Curated books, videos and podcasts, organized by the eight dimensions of your life.
           </p>
         </div>
       </div>

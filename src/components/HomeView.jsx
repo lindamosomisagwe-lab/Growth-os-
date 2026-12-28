@@ -3,13 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../firebase-config';
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 import { normalizeRatings, wheelAverage, ratedCount } from '../lib/wheel';
-import { localDateKey, streakFromDateKeys } from '../lib/progress';
+import { localDateKey } from '../lib/progress';
 
 export default function HomeView({ user, setActivePage }) {
   const [loading, setLoading] = useState(true);
   const [greeting, setGreeting] = useState('');
   const [activeGoal, setActiveGoal] = useState(null);
-  const [streakDays, setStreakDays] = useState(0);
+  const [checkInDays, setCheckInDays] = useState(0);
   const [nextVaultLetter, setNextVaultLetter] = useState(null);
   const [balanceAverage, setBalanceAverage] = useState(null);
   const [balanceRated, setBalanceRated] = useState(0);
@@ -19,22 +19,12 @@ export default function HomeView({ user, setActivePage }) {
 
     const fetchData = async () => {
       try {
-        // Streak is derived from actual check-in local dates, so missed
-        // days pause it without erasing cumulative progress.
-        const logSnap = await getDocs(query(collection(db, 'daily_logs'), where('userId', '==', user.uid)));
-        const logKeys = logSnap.docs.map(d => {
-          const data = d.data();
-          if (data.localDateKey) return data.localDateKey;
-          const created = data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt);
-          return Number.isNaN(created.getTime()) ? null : localDateKey(created);
-        });
-        const derivedStreak = streakFromDateKeys(logKeys);
-        setStreakDays(derivedStreak);
+        setCheckInDays(new Set(logKeys.filter(Boolean)).size);
 
         const hour = new Date().getHours();
         const timeOfDay = hour < 12 ? 'MORNING' : hour < 18 ? 'AFTERNOON' : 'EVENING';
         const name = user.displayName ? user.displayName.split(' ')[0].toUpperCase() : 'TRAVELER';
-        setGreeting(derivedStreak >= 7 ? "YOU'RE ON A ROLL. KEEP THIS GOING." : `GOOD ${timeOfDay}, ${name}`);
+        setGreeting(`GOOD ${timeOfDay}, ${name}`);
 
         // Active personal goal, including the legacy onboarding status.
         const goalSnap = await getDocs(query(collection(db, 'goals'), where('userId', '==', user.uid)));
@@ -102,7 +92,7 @@ export default function HomeView({ user, setActivePage }) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         style={{
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
           fontSize: '13px',
           color: 'var(--text-secondary)',
           textTransform: 'uppercase',
@@ -113,7 +103,7 @@ export default function HomeView({ user, setActivePage }) {
         {greeting}
       </motion.div>
 
-      {/* 2. TODAY'S QUEST HERO */}
+      {/* 2. TODAY'S FOCUS */}
       <motion.div
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -127,8 +117,8 @@ export default function HomeView({ user, setActivePage }) {
           padding: '40px 32px',
           borderRadius: 'var(--radius-card, 12px)',
           borderLeft: '4px solid var(--amber)',
-          background: '#FFFFFF',
-          border: '1px solid rgba(27,31,29,0.08)',
+          background: '#F7F1E5',
+          border: '1px solid rgba(24,24,23,0.08)',
           borderLeftWidth: '4px',
           borderLeftColor: 'var(--amber)',
           marginBottom: '20px',
@@ -137,19 +127,19 @@ export default function HomeView({ user, setActivePage }) {
         }}
       >
         <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '16px' }}>
-          🎯 Today's Focus
+          Today's focus
         </div>
 
         {activeGoal ? (
           <>
-            <h2 style={{ fontSize: '28px', fontWeight: 700, color: '#1B1D1D', fontFamily: "'Playfair Display', Georgia, serif", letterSpacing: '-0.02em', margin: '0 0 8px' }}>
+            <h2 style={{ fontSize: '28px', fontWeight: 700, color: '#181817', fontFamily: "'Noto Serif Display', Georgia, serif", letterSpacing: '-0.02em', margin: '0 0 8px' }}>
               {activeGoal.title}
             </h2>
             <div style={{ fontSize: '15px', color: 'var(--text-secondary)', marginBottom: '32px' }}>
-              Focus area: <span style={{ color: '#1B1D1D', fontWeight: 600 }}>{activeGoal.lifeArea || 'Personal Growth'}</span>
+              Focus area: <span style={{ color: '#181817', fontWeight: 600 }}>{activeGoal.lifeArea || 'Personal Growth'}</span>
             </div>
 
-            <div style={{ background: 'rgba(27,31,29,0.05)', height: '6px', borderRadius: '3px', overflow: 'hidden', marginBottom: '8px' }}>
+            <div style={{ background: 'rgba(24,24,23,0.05)', height: '6px', borderRadius: '3px', overflow: 'hidden', marginBottom: '8px' }}>
               <div style={{ background: 'var(--teal)', width: `${activeGoal.progressPercent || 0}%`, height: '100%' }} />
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '32px' }}>
@@ -168,7 +158,7 @@ export default function HomeView({ user, setActivePage }) {
               </motion.button>
               <div style={{ 
                 display: 'flex', alignItems: 'center', justifyContent: 'center', 
-                padding: '0 20px', background: 'rgba(27,31,29,0.04)', borderRadius: '12px',
+                padding: '0 20px', background: 'rgba(24,24,23,0.04)', borderRadius: '12px',
                 color: 'var(--text-secondary)', fontWeight: 700, fontSize: '14px'
               }}>
                 Next action
@@ -177,8 +167,8 @@ export default function HomeView({ user, setActivePage }) {
           </>
         ) : (
           <div style={{ textAlign: 'center', padding: '24px 0' }}>
-            <div style={{ fontSize: '18px', color: '#1B1D1D', marginBottom: '16px', fontWeight: 600 }}>No active quests</div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '24px' }}>Nothing queued. Add a task to a goal, or start your first.</p>
+            <div style={{ fontSize: '18px', color: '#181817', marginBottom: '16px', fontWeight: 600 }}>No focus set yet</div>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '24px' }}>Choose one small experiment, or start with a goal that matters to you.</p>
             <motion.button 
               className="btn-primary" 
               whileHover={{ filter: 'brightness(1.1)' }} 
@@ -192,16 +182,16 @@ export default function HomeView({ user, setActivePage }) {
         )}
       </motion.div>
 
-      {/* 3. STREAK CALLOUT */}
+      {/* 3. FIELD NOTES CALLOUT */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        whileHover={{ y: -2, backgroundColor: 'rgba(27,31,29,0.04)' }}
+        whileHover={{ y: -2, backgroundColor: 'rgba(24,24,23,0.04)' }}
         whileTap={{ scale: 0.99 }}
         role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActivePage('today');}}} onClick={() => setActivePage('today')}
         style={{
-          background: '#FFFFFF',
+          background: '#F7F1E5',
           borderRadius: 'var(--radius-card, 12px)',
           padding: '16px 20px',
           display: 'flex',
@@ -213,12 +203,12 @@ export default function HomeView({ user, setActivePage }) {
           transition: 'border-color 0.2s, background-color 0.2s'
         }}
       >
-        <span style={{ fontSize: '20px' }}>🔥</span>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: '#1B1D1D' }}>
-          {streakDays} DAY STREAK
+        <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: '#F4BC39', flexShrink: 0 }} />
+        <div style={{ fontSize: '14px', fontWeight: 700, color: '#181817' }}>
+          {checkInDays} {checkInDays === 1 ? 'check-in day' : 'check-in days'}
         </div>
         <div style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-          — Check in when you can. Missed days do not erase your progress.
+          Pick up where you left off. Gaps are part of the draft.
         </div>
       </motion.div>
 
@@ -231,14 +221,14 @@ export default function HomeView({ user, setActivePage }) {
           animate={{ opacity: 1, y: 0 }} 
           transition={{ delay: 0.3 }} 
           className="card" 
-          style={{ padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', cursor: 'pointer', opacity: 1, background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)' }}
+          style={{ padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', cursor: 'pointer', opacity: 1, background: '#F7F1E5', border: '1px solid rgba(24,24,23,0.08)' }}
           onClick={() => setActivePage('discover')}
         >
-          <div style={{ width: 64, height: 64, borderRadius: '50%', border: '4px solid rgba(27,31,29,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: 700, color: '#1B1D1D', marginBottom: '16px' }}>
+          <div style={{ width: 64, height: 64, borderRadius: '50%', border: '4px solid rgba(24,24,23,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: 700, color: '#181817', marginBottom: '16px' }}>
             {balanceAverage ?? '—'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, marginBottom: '4px' }}>Balance</div>
-          <div style={{ fontSize: '15px', color: '#1B1D1D', fontWeight: 500 }}>{balanceAverage == null ? 'Not assessed yet' : `Wheel of Life · ${balanceRated}/8 rated`}</div>
+          <div style={{ fontSize: '15px', color: '#181817', fontWeight: 500 }}>{balanceAverage == null ? 'Not assessed yet' : `Wheel of Life · ${balanceRated}/8 rated`}</div>
         </motion.div>
 
         {/* Vault Countdown */}
@@ -247,20 +237,20 @@ export default function HomeView({ user, setActivePage }) {
           animate={{ opacity: 1, y: 0 }} 
           transition={{ delay: 0.4 }} 
           className="card" 
-          style={{ padding: '24px', borderLeft: '4px solid var(--rose)', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: 1, background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)', borderLeftWidth: '4px', borderLeftColor: 'var(--rose)' }}
+          style={{ padding: '24px', borderLeft: '4px solid var(--rose)', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: 1, background: '#F7F1E5', border: '1px solid rgba(24,24,23,0.08)', borderLeftWidth: '4px', borderLeftColor: 'var(--rose)' }}
           onClick={() => setActivePage('archive')}
         >
-          <div style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, marginBottom: '16px' }}>💌 A letter from your past self</div>
+          <div style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, marginBottom: '16px' }}>From your archive</div>
           {vaultDays !== null && vaultDays > 0 ? (
             <>
-              <div style={{ fontSize: '48px', fontWeight: 300, color: '#1B1D1D', lineHeight: 1 }}>{vaultDays}</div>
+              <div style={{ fontSize: '48px', fontWeight: 300, color: '#181817', lineHeight: 1 }}>{vaultDays}</div>
               <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>days until it unlocks</div>
-              <div style={{ fontSize: '14px', color: '#5C615C', fontStyle: 'italic', marginTop: '16px' }}>"{nextVaultLetter.subject ? nextVaultLetter.subject.substring(0, 20) + '...' : 'A sealed memory...'}"</div>
+              <div style={{ fontSize: '14px', color: '#4A4238', fontStyle: 'italic', marginTop: '16px' }}>"{nextVaultLetter.subject ? nextVaultLetter.subject.substring(0, 20) + '...' : 'A sealed memory...'}"</div>
             </>
           ) : vaultDays !== null && vaultDays <= 0 ? (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
               <div style={{ fontSize: '32px', marginBottom: '8px' }}>📬</div>
-              <div style={{ fontSize: '16px', color: '#1B1D1D', fontWeight: 500 }}>Letter Ready</div>
+              <div style={{ fontSize: '16px', color: '#181817', fontWeight: 500 }}>Letter Ready</div>
               <div style={{ fontSize: '13px', color: 'var(--teal)', marginTop: '4px' }}>Tap to open</div>
             </div>
           ) : (

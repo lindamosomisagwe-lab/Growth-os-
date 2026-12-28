@@ -4,17 +4,17 @@ import { Link } from 'react-router-dom';
 export default function TermsOfServicePage() {
   return (
     <div style={{
-      background: '#1B1F3B',
+      background: '#173D32',
       minHeight: '100vh',
       padding: '60px 24px',
       color: 'var(--text-primary)', 
-      fontFamily: 'Inter, sans-serif'
+      fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
     }}>
       <div style={{ maxWidth: '680px', margin: '0 auto' }}>
 
         {/* Back link */}
         <Link to="/" style={{
-          fontSize: '13px', color: 'rgba(232,224,213,0.4)',
+          fontSize: '13px', color: 'rgba(237,229,215,0.4)',
           textDecoration: 'none', display: 'block', marginBottom: '40px'
         }}>
           ← Back to Ever in Draft
@@ -23,13 +23,13 @@ export default function TermsOfServicePage() {
         {/* Title */}
         <div style={{
           fontSize: '32px', fontWeight: '700',
-          color: '#E8E0D5', letterSpacing: '-0.02em',
+          color: '#EDE5D7', letterSpacing: '-0.02em',
           marginBottom: '8px'
         }}>
           Terms of Service
         </div>
         <div style={{
-          fontSize: '13px', color: 'rgba(232,224,213,0.35)',
+          fontSize: '13px', color: 'rgba(237,229,215,0.35)',
           marginBottom: '48px'
         }}>
           Last updated June 2026
@@ -37,22 +37,22 @@ export default function TermsOfServicePage() {
 
         {/* Short version callout */}
         <div style={{
-          background: 'rgba(255,107,53,0.08)',
-          border: '1px solid rgba(255,107,53,0.2)',
-          borderLeft: '3px solid #FF6B35',
+          background: 'rgba(229,109,61,0.08)',
+          border: '1px solid rgba(229,109,61,0.2)',
+          borderLeft: '3px solid #E56D3D',
           borderRadius: '8px',
           padding: '16px 20px',
           marginBottom: '40px'
         }}>
           <div style={{
             fontSize: '13px', fontWeight: '600',
-            color: '#FF6B35', marginBottom: '6px',
+            color: '#E56D3D', marginBottom: '6px',
             textTransform: 'uppercase', letterSpacing: '0.06em'
           }}>
             The short version
           </div>
           <div style={{
-            fontSize: '14px', color: 'rgba(232,224,213,0.75)',
+            fontSize: '14px', color: 'rgba(237,229,215,0.75)',
             lineHeight: '1.65'
           }}>
             Ever in Draft is not a medical device. Your content belongs to you. 
@@ -161,15 +161,15 @@ function PolicySection({
     <div style={{ marginBottom: '40px' }}>
       <div style={{
         fontSize: '17px', fontWeight: '600',
-        color: '#E8E0D5', letterSpacing: '-0.01em',
+        color: '#EDE5D7', letterSpacing: '-0.01em',
         marginBottom: '14px',
         paddingBottom: '10px',
-        borderBottom: '1px solid rgba(232,224,213,0.07)'
+        borderBottom: '1px solid rgba(237,229,215,0.07)'
       }}>
         {title}
       </div>
       <div style={{
-        fontSize: '14px', color: 'rgba(232,224,213,0.65)',
+        fontSize: '14px', color: 'rgba(237,229,215,0.65)',
         lineHeight: '1.75'
       }}>
         {children}
