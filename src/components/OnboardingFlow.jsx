@@ -681,7 +681,7 @@ export default function OnboardingFlow({ onComplete }) {
   );
 
   return (
-    <div style={{ background: '#EDE5D7', minHeight: '100vh', width: '100vw', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '32px 40px', overflowX: 'hidden' }}>
+    <div className="eid-onboarding" style={{ background: '#EDE5D7', minHeight: '100vh', width: '100vw', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '32px 40px', overflowX: 'hidden' }}>
       
       {/* Header bar only rendered on step 2, 3, 4, 5 (Steps 1 to 4 of Onboarding) */}
       {step >= 2 && step <= 5 && renderProgressHeader(step - 1)}

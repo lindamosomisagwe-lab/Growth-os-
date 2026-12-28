@@ -76,7 +76,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div style={{
+    <div className="eid-auth" style={{
       background: 'var(--bg-app)',
       minHeight: '100vh',
       display: 'flex',

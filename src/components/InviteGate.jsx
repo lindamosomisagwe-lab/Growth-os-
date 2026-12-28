@@ -36,7 +36,7 @@ export default function InviteGate({ user, onAccess }) {
   };
 
   return (
-    <div style={{ background: '#EDE5D7', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
+    <div className="eid-auth" style={{ background: '#EDE5D7', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
       <div style={{ background: '#F7F1E5', border: '1px solid rgba(24,24,23,0.12)', borderTop: '3px solid #70172C', borderRadius: '12px', padding: '32px', width: '100%', maxWidth: '420px' }}>
         <div style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontSize: '28px', fontWeight: 700, color: '#181817', marginBottom: '8px' }}>
           The First Draft is private.

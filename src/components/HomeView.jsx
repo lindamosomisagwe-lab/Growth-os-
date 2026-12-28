@@ -4,7 +4,6 @@ import { db } from '../firebase-config';
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 import { normalizeRatings, wheelAverage, ratedCount } from '../lib/wheel';
 import { localDateKey } from '../lib/progress';
-import { Blob, Squiggle, ColourDots, Starburst } from './decor';
 
 export default function HomeView({ user, setActivePage }) {
   const [loading, setLoading] = useState(true);
@@ -106,7 +105,7 @@ export default function HomeView({ user, setActivePage }) {
         }}
       >
         <span>{greeting}</span>
-        <ColourDots className="home-greeting-dots" />
+        <span aria-hidden="true" style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontStyle: "italic", textTransform: "none", letterSpacing: 0, color: "#70172C" }}>Always curious. Never finished.</span>
       </motion.div>
 
       {/* 2. TODAY'S FOCUS */}
@@ -133,12 +132,9 @@ export default function HomeView({ user, setActivePage }) {
           opacity: 1
         }}
       >
-        <Blob variant="pebble" colour="#DCA2C2" className="home-focus-blob drift-b" />
-        <Blob variant="bean" colour="#F4BC39" className="home-focus-blob-2 drift-a" />
         <div style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ fontSize: '11px', fontWeight: 800, color: '#70172C', textTransform: 'uppercase', letterSpacing: '0.14em', marginBottom: '16px' }}>
           Today's focus
-          <Squiggle colour="#E56D3D" className="home-focus-squiggle" />
         </div>
 
         {activeGoal ? (
@@ -261,13 +257,13 @@ export default function HomeView({ user, setActivePage }) {
             </>
           ) : vaultDays !== null && vaultDays <= 0 ? (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-              <Starburst colour="#F4BC39" className="home-empty-art" />
+              <div aria-hidden="true" style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontStyle: "italic", fontSize: "34px", color: "#70172C", marginBottom: "12px" }}>§</div>
               <div style={{ fontSize: '16px', color: '#181817', fontWeight: 500 }}>Letter Ready</div>
               <div style={{ fontSize: '13px', color: 'var(--teal)', marginTop: '4px' }}>Tap to open</div>
             </div>
           ) : (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-              <Blob variant="mound" colour="#DCA2C2" className="home-empty-art" />
+              <div aria-hidden="true" style={{ fontFamily: "'Noto Serif Display', Georgia, serif", fontStyle: "italic", fontSize: "34px", color: "#173D32", marginBottom: "12px" }}>§</div>
               <div style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Your vault is empty</div>
             </div>
           )}
