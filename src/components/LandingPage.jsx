@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { submitWaitlist } from '../lib/waitlist';
 import { track } from '../lib/analytics';
-import { HERO_IMG, WINDOW_IMG } from '../assets/campaign';
+import { HERO_IMG, WAITLIST_IMG, WINDOW_IMG } from '../assets/campaign';
 
 const PILLARS = [
   { title: 'The Edit', text: 'A curious look at the culture of becoming. What is worth keeping, and what can be revised?' },
@@ -75,7 +75,7 @@ export default function LandingPage() {
   const [error, setError] = useState('');
   const [honeypot, setHoneypot] = useState('');
 
-  useEffect(() => { track('landing_view'); }, []);
+  useEffect(() => { track('landing_view');  }, []);
 
   const joinWaitlist = async (event) => {
     event.preventDefault();
@@ -241,15 +241,8 @@ export default function LandingPage() {
               </form>
             )}
           </Reveal>
-          <Reveal as="aside" className="v7-waitlist-panel" delay={0.15}>
-            <p className="v7-label v7-label-light">What happens next</p>
-            <p className="v7-waitlist-quote">An ordinary life,<br /><em>beautifully revised.</em></p>
-            <ol className="v7-waitlist-steps">
-              <li><span>01</span><p>Join the First Draft with your email.</p></li>
-              <li><span>02</span><p>Confirm your place from your inbox.</p></li>
-              <li><span>03</span><p>We write when the private beta opens.</p></li>
-            </ol>
-            <p className="v7-waitlist-panel-foot">Edition 01 · Always curious. Never finished.</p>
+          <Reveal as="figure" className="v7-waitlist-photo" delay={0.15}>
+            <img src={WAITLIST_IMG} alt="Morning light across a bed with a burgundy blanket" />
           </Reveal>
           </div>
         </section>
