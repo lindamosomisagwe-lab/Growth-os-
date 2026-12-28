@@ -1404,3 +1404,25 @@ body {
   .library-expand-controls { margin-left: 0; }
   .library-books-row, .library-videos-row, .library-articles-row { grid-template-columns: 1fr; }
 }
+
+/* ENG-005: five-destination navigation, readable contrast, visible focus */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sidebar-brand{padding:12px 12px 20px;border-bottom:1px solid rgba(27,31,29,.08);margin-bottom:8px}
+.sidebar-wordmark{font-size:22px;font-weight:700;font-family:'Playfair Display',Georgia,serif;color:#1B1D1D;letter-spacing:-.02em;line-height:1}
+.sidebar-tagline{font-size:10px;color:#5C615C;letter-spacing:.05em;text-transform:uppercase;margin-top:6px;font-weight:500}
+.sidebar-user{font-size:12px;color:#5C615C;padding:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.nav-item{appearance:none;border:0;background:transparent;font:inherit;color:#3F4540;cursor:pointer;text-align:left;width:100%}
+button.nav-item.active{color:#173D32;font-weight:700}
+button.nav-item:focus-visible,.sub-nav-btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #70172C;outline-offset:2px}
+.sub-nav{display:flex;gap:8px;max-width:720px;margin:20px auto 0;padding:0 24px;flex-wrap:wrap}
+.sub-nav-btn{border:1px solid rgba(27,31,29,.18);background:#fff;color:#1B1D1D;border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer}
+.sub-nav-btn.active{background:#173D32;color:#EDE5D7;border-color:#173D32}
+@media (max-width:768px){
+  .sidebar{background:#EDE5D7!important;border-top:1px solid rgba(27,31,29,.18)!important;height:68px!important;padding:0 4px!important}
+  .sidebar-brand,.sidebar-user{display:none!important}
+  .sidebar-nav{display:flex!important;width:100%!important}
+  button.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;color:#3F4540;min-width:0}
+  button.nav-item.active{color:#70172C;background:rgba(112,23,44,.10);border-radius:10px}
+  .sidebar-label{font-size:11px!important;font-weight:700!important;color:inherit!important}
+  .main-scroll{padding-bottom:88px!important}
+}

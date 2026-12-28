@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { auth, db } from '../firebase-config';
-import { signOut, deleteUser, updateProfile } from 'firebase/auth';
+import { signOut, deleteUser, updateProfile, EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup } from 'firebase/auth';
 import { doc, getDoc, setDoc, collection, getDocs, query, where, writeBatch } from 'firebase/firestore';
 
 const SettingsSectionLabel = ({ children, danger }) => (
@@ -32,7 +32,7 @@ const Chevron = () => (
 );
 
 const Toggle = ({ value, onChange }) => (
-  <div 
+  <button type="button" role="switch" aria-checked={value} aria-label="Toggle setting"
     className={`toggle-track ${value ? 'on' : ''}`}
     onClick={(e) => { e.stopPropagation(); onChange(!value); }}
     style={{
@@ -46,7 +46,7 @@ const Toggle = ({ value, onChange }) => (
       transition: 'background 0.2s ease, border-color 0.2s ease'
     }}
   >
-    <div 
+    <div
       className="toggle-thumb"
       style={{
         width: '18px',
@@ -61,7 +61,7 @@ const Toggle = ({ value, onChange }) => (
         transform: value ? 'translateX(20px)' : 'translateX(0px)'
       }}
     />
-  </div>
+  </button>
 );
 
 const SettingsRow = ({ icon, title, subtitle, right, onClick, danger, noHover }) => (
@@ -91,7 +91,7 @@ const SettingsRow = ({ icon, title, subtitle, right, onClick, danger, noHover })
         {icon}
       </div>
     )}
-    
+
     <div style={{ flex: 1 }}>
       <div style={{
         fontSize: '14px',
@@ -111,7 +111,7 @@ const SettingsRow = ({ icon, title, subtitle, right, onClick, danger, noHover })
         </div>
       )}
     </div>
-    
+
     {right && (
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
         {right}
@@ -130,7 +130,7 @@ export default function SettingsPage({ user }) {
     streakAlerts: true,
     vaultAlerts: true
   });
-  
+
   const [showEditName, setShowEditName] = useState(false);
   const [newName, setNewName] = useState(user?.displayName || '');
   const [showSignOut, setShowSignOut] = useState(false);
@@ -162,7 +162,7 @@ export default function SettingsPage({ user }) {
   const savePref = async (key, value) => {
     const newPrefs = { ...prefs, [key]: value };
     setPrefs(newPrefs);
-    
+
     if (key === 'reducedMotion') {
       if (value) document.documentElement.setAttribute('data-reduced-motion', 'true');
       else document.documentElement.removeAttribute('data-reduced-motion');
@@ -187,64 +187,88 @@ export default function SettingsPage({ user }) {
     }
   };
 
+  const USER_ID_COLLECTIONS = [
+    'goals', 'subgoals', 'tasks', 'mood_logs', 'daily_logs',
+    'wheel_scores', 'vault_letters', 'xp_events', 'consent_records'
+  ];
+
+  const collectUserData = async () => {
+    const data = {};
+    for (const col of USER_ID_COLLECTIONS) {
+      const snap = await getDocs(query(collection(db, col), where('userId', '==', user.uid)));
+      data[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    // Documents keyed by uid rather than carrying a userId field.
+    const progressSnap = await getDoc(doc(db, 'user_progress', user.uid));
+    data.user_progress = progressSnap.exists() ? [{ id: progressSnap.id, ...progressSnap.data() }] : [];
+    const userSnap = await getDoc(doc(db, 'users', user.uid));
+    data.users = userSnap.exists() ? [{ id: userSnap.id, ...userSnap.data() }] : [];
+    for (const sub of ['preferences', 'onboarding']) {
+      const snap = await getDocs(collection(db, 'users', user.uid, sub));
+      data[`users_${sub}`] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    return data;
+  };
+
   const exportData = async () => {
     if (!user) return;
     setIsExporting(true);
     try {
-      const collections = [
-        'goals', 'subgoals', 'tasks',
-        'mood_logs', 'wheel_scores',
-        'vault_letters', 'user_progress',
-        'xp_events', 'daily_logs'
-      ];
-      
-      const data = {};
-      for (const col of collections) {
-        const snap = await getDocs(query(collection(db, col), where('userId', '==', user.uid)));
-        data[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      }
-      
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const data = await collectUserData();
+      const json = JSON.stringify(data, (key, value) =>
+        value && typeof value.toDate === 'function' ? value.toDate().toISOString() : value, 2);
+      const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `chapter-export-${Date.now()}.json`;
+      a.download = `everindraft-export-${Date.now()}.json`;
       a.click();
+      URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Export error", err);
+      alert("Export failed. Check your connection and try again.");
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const deleteRefsInChunks = async (refs) => {
+    for (let i = 0; i < refs.length; i += 400) {
+      const batch = writeBatch(db);
+      refs.slice(i, i + 400).forEach(ref => batch.delete(ref));
+      await batch.commit();
     }
   };
 
   const deleteAccount = async () => {
     if (!user) return;
     try {
-      const collections = [
-        'goals', 'subgoals', 'tasks', 'mood_logs',
-        'wheel_scores', 'vault_letters', 'user_progress',
-        'xp_events', 'daily_logs'
-      ];
-      
-      for (const col of collections) {
-        const snap = await getDocs(query(collection(db, col), where('userId', '==', user.uid)));
-        const batch = writeBatch(db);
-        snap.docs.forEach(d => batch.delete(d.ref));
-        await batch.commit();
+      // Re-authenticate first so a stale session cannot strand the account
+      // after its data has already been deleted.
+      const providerId = user.providerData?.[0]?.providerId;
+      if (providerId === 'google.com') {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      } else if (providerId === 'password' && user.email) {
+        const password = window.prompt('Enter your password to confirm account deletion:');
+        if (!password) return;
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
       }
-      
-      // Delete user settings
-      const prefsRef = doc(db, 'users', user.uid, 'preferences', 'settings');
-      await writeBatch(db).delete(prefsRef).commit();
-
-      const onboardRef = doc(db, 'users', user.uid, 'onboarding', 'status');
-      await writeBatch(db).delete(onboardRef).commit();
-      
-      await deleteUser(user); // Triggers re-render in App.js
+      for (const col of USER_ID_COLLECTIONS) {
+        const snap = await getDocs(query(collection(db, col), where('userId', '==', user.uid)));
+        await deleteRefsInChunks(snap.docs.map(d => d.ref));
+      }
+      for (const sub of ['preferences', 'onboarding']) {
+        const snap = await getDocs(collection(db, 'users', user.uid, sub));
+        await deleteRefsInChunks(snap.docs.map(d => d.ref));
+      }
+      await deleteRefsInChunks([
+        doc(db, 'user_progress', user.uid),
+        doc(db, 'users', user.uid),
+      ]);
+      await deleteUser(user);
     } catch (err) {
       console.error("Delete account error", err);
-      // In a real app we might prompt them to re-authenticate if token is stale
-      alert("Failed to delete account. You may need to log in again and retry.");
+      alert("Failed to delete account. Sign in again and retry; nothing was hidden from you about the failure.");
     }
   };
 
@@ -291,18 +315,18 @@ export default function SettingsPage({ user }) {
 
       {/* NOTIFICATIONS */}
       <SettingsSectionLabel>Notifications</SettingsSectionLabel>
-      <SettingsRow 
+      <SettingsRow
         title="Daily reminder" subtitle="Remind me to check in each day"
-        right={<Toggle value={prefs.dailyReminder} onChange={v => savePref('dailyReminder', v)} />} 
+        right={<Toggle value={prefs.dailyReminder} onChange={v => savePref('dailyReminder', v)} />}
         onClick={() => savePref('dailyReminder', !prefs.dailyReminder)}
       />
-      <SettingsRow 
+      <SettingsRow
         title="Reminder time" subtitle="When should we remind you?"
         right={
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <input 
-              type="time" 
-              value={prefs.reminderTime} 
+            <input
+              type="time"
+              value={prefs.reminderTime}
               onChange={e => savePref('reminderTime', e.target.value)}
               style={{
                 background: 'transparent', border: 'none', color: 'var(--text-primary)',
@@ -311,16 +335,16 @@ export default function SettingsPage({ user }) {
             />
             <Chevron />
           </div>
-        } 
+        }
       />
-      <SettingsRow 
+      <SettingsRow
         title="Streak alerts" subtitle="Notify me before I lose my streak"
-        right={<Toggle value={prefs.streakAlerts} onChange={v => savePref('streakAlerts', v)} />} 
+        right={<Toggle value={prefs.streakAlerts} onChange={v => savePref('streakAlerts', v)} />}
         onClick={() => savePref('streakAlerts', !prefs.streakAlerts)}
       />
-      <SettingsRow 
+      <SettingsRow
         title="Vault unlocks" subtitle="Alert when a letter is ready to open"
-        right={<Toggle value={prefs.vaultAlerts} onChange={v => savePref('vaultAlerts', v)} />} 
+        right={<Toggle value={prefs.vaultAlerts} onChange={v => savePref('vaultAlerts', v)} />}
         onClick={() => savePref('vaultAlerts', !prefs.vaultAlerts)}
       />
 
@@ -329,7 +353,7 @@ export default function SettingsPage({ user }) {
       <SettingsRow icon="📤" title={isExporting ? "Exporting..." : "Export my data"} subtitle="Download everything as JSON" right={<Chevron />} onClick={exportData} />
       <SettingsRow icon="🔒" title="Privacy policy" subtitle="How we handle your data" right={<Chevron />} onClick={() => window.open('/privacy', '_blank')} />
       <SettingsRow icon="📜" title="Terms of service" subtitle="Your rights and our rules" right={<Chevron />} onClick={() => window.open('/terms', '_blank')} />
-      <SettingsRow title="Chapter" subtitle="Built with care ✦" right={<span style={{color:'var(--text-secondary)',fontSize:'13px'}}>v1.0.0</span>} noHover />
+      <SettingsRow title="Ever in Draft" subtitle="Built with care ✦" right={<span style={{color:'var(--text-secondary)',fontSize:'13px'}}>v1.0.0</span>} noHover />
 
       {/* DANGER ZONE */}
       <SettingsSectionLabel danger>Danger Zone</SettingsSectionLabel>
@@ -353,7 +377,7 @@ export default function SettingsPage({ user }) {
         {showSignOut && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(27,31,29,0.3)', backdropFilter: 'blur(4px)' }}>
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} style={{ background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)', padding: 24, borderRadius: 16, width: '90%', maxWidth: 360, textAlign: 'center', boxShadow: '0 10px 30px rgba(27,31,29,0.08)' }}>
-              <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>Sign out of Chapter?</h3>
+              <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>Sign out of Ever in Draft?</h3>
               <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
                 <button onClick={() => setShowSignOut(false)} style={{ flex: 1, padding: 12, borderRadius: 10, border: 'none', background: 'rgba(27,31,29,0.05)', color: 'var(--text-primary)', cursor: 'pointer', fontWeight: '500' }}>Cancel</button>
                 <button onClick={() => signOut(auth)} style={{ flex: 1, padding: 12, borderRadius: 10, border: 'none', background: '#C4596A', color: 'white', cursor: 'pointer', fontWeight: '500' }}>Sign out</button>
@@ -373,19 +397,19 @@ export default function SettingsPage({ user }) {
                 <li>Your vault letters (cannot be recovered)</li>
                 <li>Your XP and streak data</li>
               </ul>
-              
+
               <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: 8 }}>Type DELETE to confirm:</div>
               <input value={deleteConfirmText} onChange={e => setDeleteConfirmText(e.target.value)} style={{ width: '100%', background: 'rgba(27,31,29,0.02)', border: '1px solid rgba(27,31,29,0.12)', padding: 14, borderRadius: 10, color: 'var(--text-primary)', marginBottom: 24, outline: 'none' }} />
-              
+
               <div style={{ display: 'flex', gap: 12 }}>
                 <button onClick={() => setShowDelete(false)} style={{ flex: 1, padding: 14, borderRadius: 10, border: 'none', background: 'rgba(27,31,29,0.05)', color: 'var(--text-primary)', cursor: 'pointer', fontWeight: 500 }}>Cancel</button>
-                <button 
-                  onClick={deleteAccount} 
+                <button
+                  onClick={deleteAccount}
                   disabled={deleteConfirmText !== 'DELETE'}
-                  style={{ 
-                    flex: 1, padding: 14, borderRadius: 10, border: 'none', 
-                    background: deleteConfirmText === 'DELETE' ? '#ef4444' : 'rgba(239,68,68,0.15)', 
-                    color: deleteConfirmText === 'DELETE' ? 'white' : 'rgba(27,31,29,0.4)', cursor: deleteConfirmText === 'DELETE' ? 'pointer' : 'not-allowed', 
+                  style={{
+                    flex: 1, padding: 14, borderRadius: 10, border: 'none',
+                    background: deleteConfirmText === 'DELETE' ? '#ef4444' : 'rgba(239,68,68,0.15)',
+                    color: deleteConfirmText === 'DELETE' ? 'white' : 'rgba(27,31,29,0.4)', cursor: deleteConfirmText === 'DELETE' ? 'pointer' : 'not-allowed',
                     fontWeight: 600
                   }}
                 >

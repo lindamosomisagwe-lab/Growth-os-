@@ -13,7 +13,7 @@ export default function OnboardingFlow({ onComplete }) {
   // 4: Step 3 of 4 (Daily Commitment minutes)
   // 5: Step 4 of 4 (Goal Summary & Consent Checkbox)
   // 6: Save Progress (Signup/Login)
-  // 7: Welcome Splash ("Welcome to Chapter")
+  // 7: Welcome Splash ("Welcome to Ever in Draft")
   const [step, setStep] = useState(1);
   
   // Quiz selections
@@ -53,41 +53,51 @@ export default function OnboardingFlow({ onComplete }) {
 
   const saveOnboardingData = async (user) => {
     try {
-      // 1. Update user onboarding record
-      await setDoc(doc(db, 'users', user.uid), {
+      const existingUser = await getDoc(doc(db, 'users', user.uid));
+      const userRecord = {
         email: user.email,
-        displayName: user.displayName || 'Traveler',
+        displayName: user.displayName || existingUser.data()?.displayName || 'Traveler',
         onboardingComplete: true,
         primaryLifeArea: lifeArea,
         dailyCommitment: `${commitment}min`,
-        createdAt: serverTimestamp(),
-      }, { merge: true });
+      };
+      if (!existingUser.exists() || !existingUser.data()?.createdAt) {
+        userRecord.createdAt = serverTimestamp();
+      }
+      await setDoc(doc(db, 'users', user.uid), userRecord, { merge: true });
 
-      // 2. Create user progress
-      await setDoc(doc(db, 'user_progress', user.uid), {
-        totalXp: 50,
-        currentChapter: 1,
-        streakDays: 0,
-        goalsCompleted: 0,
-        lastActiveDate: null,
-      });
+      // Create progress only for a genuinely new account. Re-running
+      // onboarding must never reset XP, streaks, or completed goals.
+      const existingProgress = await getDoc(doc(db, 'user_progress', user.uid));
+      if (!existingProgress.exists()) {
+        await setDoc(doc(db, 'user_progress', user.uid), {
+          totalXp: 50,
+          currentChapter: 1,
+          streakDays: 0,
+          goalsCompleted: 0,
+          totalCheckIns: 0,
+          lastActiveDate: null,
+        });
+      }
 
-      // 3. Create first goal
-      await addDoc(collection(db, 'goals'), {
-        userId: user.uid,
-        title: goalDescription,
-        lifeArea: lifeArea,
-        tier: 1,
-        progressPercent: 0,
-        status: 'in-progress',
-        createdAt: serverTimestamp(),
-      });
+      // Personal first goal, only when the user actually wrote one.
+      if (goalDescription.trim()) {
+        await addDoc(collection(db, 'goals'), {
+          userId: user.uid,
+          title: goalDescription.trim(),
+          lifeArea: lifeArea,
+          tier: 1,
+          progressPercent: 0,
+          status: 'active',
+          createdAt: serverTimestamp(),
+        });
+      }
 
       // 4. Save consent
       const consentId = `consent_${user.uid}_${Date.now()}`;
       await setDoc(doc(db, 'consent_records', consentId), {
         userId: user.uid,
-        consentVersion: "1.0",
+        consentVersion: "1.1-optional-wellness",
         accountDataConsent: true,
         healthDataConsent: healthConsent,
         analyticsConsent: false,
@@ -158,7 +168,9 @@ export default function OnboardingFlow({ onComplete }) {
       career_finances: 'career & finances',
       relationships: 'relationships',
       creativity: 'creativity',
-      personal_development: 'personal development'
+      personal_development: 'personal development',
+      life_vision: 'life vision',
+      spirituality: 'spirituality'
     };
     const label = areaLabels[area] || 'personal growth';
     
@@ -183,7 +195,7 @@ export default function OnboardingFlow({ onComplete }) {
       <header style={{ width: '100%', maxWidth: '640px', margin: '0 auto', padding: '16px 0 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '16px' }}>
           <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '20px', fontWeight: 700, color: '#1B1D1D' }}>
-            Chapter
+            Ever in Draft
           </span>
           <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 500, color: '#8C918C' }}>
             Step {currentStep} of 4
@@ -205,7 +217,7 @@ export default function OnboardingFlow({ onComplete }) {
   const renderSplash = () => (
     <motion.div key="splash" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100vw', background: '#FAF9F6' }}>
       <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '36px', fontWeight: 700, color: '#1B1D1D', margin: 0 }}>
-        Chapter
+        Ever in Draft
       </h1>
       <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', color: '#8C918C', textTransform: 'uppercase', marginTop: '12px' }}>
         your story is being written
@@ -220,7 +232,9 @@ export default function OnboardingFlow({ onComplete }) {
       { id: 'career_finances', label: 'Career & finances' },
       { id: 'relationships', label: 'Relationships' },
       { id: 'creativity', label: 'Creativity' },
-      { id: 'personal_development', label: 'Personal development' }
+      { id: 'personal_development', label: 'Personal development' },
+      { id: 'life_vision', label: 'Life vision' },
+      { id: 'spirituality', label: 'Spirituality' }
     ];
 
     return (
@@ -236,7 +250,8 @@ export default function OnboardingFlow({ onComplete }) {
           {options.map(opt => {
             const isSelected = lifeArea === opt.id;
             return (
-              <div
+              <button
+                type="button" aria-pressed={isSelected}
                 key={opt.id}
                 onClick={() => handleAreaSelect(opt.id)}
                 style={{
@@ -260,7 +275,7 @@ export default function OnboardingFlow({ onComplete }) {
                 }}
               >
                 {opt.label}
-              </div>
+              </button>
             );
           })}
         </div>
@@ -450,7 +465,7 @@ export default function OnboardingFlow({ onComplete }) {
               style={{ marginTop: '3px', accentColor: '#607A66', width: '16px', height: '16px', flexShrink: 0 }}
             />
             <span style={{ fontSize: '13px', color: '#5C615C', lineHeight: '1.5', userSelect: 'none' }}>
-              I consent to Chapter storing wellness data I choose to record (mood logs, journal entries, life-balance scores). This is separate from the Terms of Service — you can use Chapter without this.
+              Optional: I consent to Ever in Draft storing wellness data I choose to record (mood, journal entries, life-balance scores). Leave this unticked to continue without wellness consent; mood is always optional and you can still use Ever in Draft.
             </span>
           </label>
         </div>
@@ -463,7 +478,6 @@ export default function OnboardingFlow({ onComplete }) {
             Back
           </button>
           <button 
-            disabled={!healthConsent}
             onClick={async () => {
               if (auth.currentUser) {
                 await saveOnboardingData(auth.currentUser);
@@ -473,14 +487,14 @@ export default function OnboardingFlow({ onComplete }) {
               }
             }}
             style={{
-              background: healthConsent ? '#607A66' : '#C6D1C9',
+              background: '#607A66',
               color: '#FFFFFF',
               border: 'none',
               borderRadius: '8px',
               padding: '12px 28px',
               fontSize: '15px',
               fontWeight: 600,
-              cursor: healthConsent ? 'pointer' : 'not-allowed',
+              cursor: 'pointer',
               transition: 'background-color 0.2s'
             }}
           >
@@ -597,7 +611,7 @@ export default function OnboardingFlow({ onComplete }) {
     <motion.div key="welcome" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100vw', background: '#FAF9F6' }}>
       <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}>
         <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#1B1D1D', margin: '0 0 16px' }}>
-          Welcome to Chapter.
+          Welcome to Ever in Draft.
         </h2>
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
@@ -638,7 +652,7 @@ export default function OnboardingFlow({ onComplete }) {
       {step >= 2 && step <= 6 && (
         <footer style={{ width: '100%', maxWidth: '640px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 0 0', borderTop: '1px solid rgba(27,31,29,0.04)' }}>
           <div style={{ fontSize: '13px', color: '#8C918C' }}>
-            © Chapter
+            © Ever in Draft
           </div>
           <div style={{ display: 'flex', gap: '20px' }}>
             <a href="/privacy" target="_blank" style={{ fontSize: '13px', color: '#8C918C', textDecoration: 'none' }}>Privacy</a>

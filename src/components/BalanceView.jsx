@@ -1,29 +1,56 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { pageCard, expandCollapse } from '../lib/animations';
 import { DIMENSION_META, getTopResourcesForDimension } from '../data/resources';
+import { db } from '../firebase-config';
+import { collection, query, where, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
+import { WHEEL_DIMENSIONS as DIMENSIONS, emptyRatings, normalizeRatings, wheelAverage, ratedCount, lowestRatedDimension } from '../lib/wheel';
+import { coverUrlWithFallback, isBlankCover } from '../lib/progress';
 
-const DIMENSIONS = [
-  { key: 'mental_health',       label: 'Mental Health',       color: '#7a5c8b' },
-  { key: 'physical_health',     label: 'Physical Health',     color: '#5c7a5c' },
-  { key: 'career_finances',     label: 'Career & Finances',   color: '#c9a96e' },
-  { key: 'life_vision',         label: 'Life Vision',         color: '#5c8fa8' },
-  { key: 'personal_development',label: 'Personal Dev.',       color: '#8b3a2a' },
-  { key: 'spirituality',        label: 'Spirituality',        color: '#8b7a3a' },
-  { key: 'creativity',          label: 'Creativity',          color: '#5c8a8a' },
-  { key: 'relationships',       label: 'Relationships',       color: '#a8745c' },
-];
+export default function BalanceView({ user, setActivePage }) {
+  const [data, setData] = useState({ ratings: emptyRatings(), notes: {} });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [hasSavedAssessment, setHasSavedAssessment] = useState(false);
 
-export default function BalanceView({ setActivePage }) {
-  const [data, setData] = useState(() => {
-    const initRatings = {};
-    const initNotes = {};
-    DIMENSIONS.forEach(d => {
-      initRatings[d.key] = 5;
-      initNotes[d.key] = "";
-    });
-    return { ratings: initRatings, notes: initNotes };
-  });
+  useEffect(() => {
+    if (!user) { setLoading(false); return; }
+    (async () => {
+      try {
+        const snap = await getDocs(query(collection(db, 'wheel_scores'), where('userId', '==', user.uid)));
+        const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const time = (d) => d.createdAt?.toDate ? d.createdAt.toDate().getTime() : (Date.parse(d.createdAt) || 0);
+        docs.sort((a,b) => time(b)-time(a));
+        if (docs[0]) {
+          setData({ ratings: normalizeRatings(docs[0].ratings || docs[0].scores || {}), notes: docs[0].notes || {} });
+          setHasSavedAssessment(true);
+        }
+      } catch (err) { console.error('Failed to load Wheel of Life:', err); }
+      finally { setLoading(false); }
+    })();
+  }, [user]);
+
+  const saveAssessment = async () => {
+    if (!user || ratedCount(data.ratings) === 0) return;
+    setSaving(true); setSaveMessage('');
+    try {
+      await addDoc(collection(db, 'wheel_scores'), {
+        userId: user.uid,
+        ratings: data.ratings,
+        notes: data.notes,
+        average: wheelAverage(data.ratings),
+        ratedCount: ratedCount(data.ratings),
+        createdAt: serverTimestamp(),
+      });
+      setDirty(false); setHasSavedAssessment(true);
+      setSaveMessage('Saved. Home and Balance now use these ratings.');
+    } catch (err) {
+      console.error('Failed to save Wheel of Life:', err);
+      setSaveMessage('Could not save. Check your connection and try again.');
+    } finally { setSaving(false); }
+  };
 
   const [expandedNotes, setExpandedNotes] = useState({});
 
@@ -31,30 +58,23 @@ export default function BalanceView({ setActivePage }) {
     setData(prev => ({
       ...prev,
       ratings: { ...prev.ratings, [key]: Number(value) }
-    }));
+    })); setDirty(true);
   };
 
   const changeNote = (key, note) => {
     setData(prev => ({
       ...prev,
       notes: { ...prev.notes, [key]: note }
-    }));
+    })); setDirty(true);
   };
 
   const toggleNote = (key) => {
     setExpandedNotes(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  // Compute lowest-scoring dimension for post-assessment prompt
-  const lowestDim = useMemo(() => {
-    let lowest = DIMENSIONS[0];
-    DIMENSIONS.forEach(d => {
-      if ((data.ratings[d.key] ?? 5) < (data.ratings[lowest.key] ?? 5)) {
-        lowest = d;
-      }
-    });
-    return lowest;
-  }, [data.ratings]);
+  const lowestDim = useMemo(() => lowestRatedDimension(data.ratings), [data.ratings]);
+  const average = wheelAverage(data.ratings);
+  const rated = ratedCount(data.ratings);
 
   // ------------------------------------------------------------ //
   // SVG Wheel calculations
@@ -84,10 +104,24 @@ export default function BalanceView({ setActivePage }) {
         </div>
       </div>
 
+      <div className="card" style={{ background:'#FFFFFF', border:'1px solid rgba(27,31,29,0.08)', padding:20, marginBottom:16 }} aria-live="polite">
+        {loading ? <p style={{margin:0}}>Loading your saved ratings…</p> : average == null ? (
+          <p style={{margin:0}}><strong>Not assessed yet.</strong> Move only the sliders you want to rate. Unrated areas stay unrated; Ever in Draft will not invent a score.</p>
+        ) : (
+          <p style={{margin:0}}><strong>Average {average}/10</strong> across {rated} of 8 rated areas. The average is the mean of rated areas only.</p>
+        )}
+        <div style={{display:'flex',gap:12,alignItems:'center',marginTop:14,flexWrap:'wrap'}}>
+          <button type="button" className="btn-primary" onClick={saveAssessment} disabled={saving || rated===0} style={{padding:'10px 18px',borderRadius:8,border:'none',cursor:rated?'pointer':'not-allowed',fontWeight:600}}>
+            {saving ? 'Saving…' : dirty || !hasSavedAssessment ? 'Save assessment' : 'Saved'}
+          </button>
+          {saveMessage && <span style={{fontSize:13,color:'var(--text-secondary)'}}>{saveMessage}</span>}
+        </div>
+        <ul className="sr-only">{DIMENSIONS.map(d=><li key={d.key}>{d.label}: {data.ratings[d.key] ?? 'not rated'}</li>)}</ul>
+      </div>
       <motion.div initial="hidden" animate="visible" className="dashboard-grid">
         {/* The Wheel Chart Card */}
         <motion.div custom={0} variants={pageCard} className="card col-span-2" style={{ background: '#FFFFFF', border: '1px solid rgba(27,31,29,0.08)', borderLeft: '4px solid #5c8fa8', padding: 24 }}>
-          
+
           <div style={{ width: "100%", display: "flex", justifyContent: "center", alignItems: "center", marginBottom: "1rem" }}>
             <svg viewBox="0 0 400 400" width="100%" style={{ maxWidth: '440px', display: 'block', margin: '0 auto', overflow: 'visible' }}>
               {/* Background rings */}
@@ -104,9 +138,9 @@ export default function BalanceView({ setActivePage }) {
               })}
 
               {/* Polygon connecting all dots */}
-              <polygon
-                points={DIMENSIONS.map((dim, i) => {
-                  const score = data.ratings[dim.key] ?? 5;
+              {rated >= 3 && <polygon
+                points={DIMENSIONS.filter(dim => data.ratings[dim.key] != null).map((dim) => { const i = DIMENSIONS.indexOf(dim);
+                  const score = data.ratings[dim.key];
                   const angle = i * angleStep - Math.PI / 2;
                   const r = (score / 10) * maxR;
                   return `${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`;
@@ -116,11 +150,12 @@ export default function BalanceView({ setActivePage }) {
                 strokeWidth="1.5"
                 strokeLinejoin="round"
                 style={{ transition: 'points 0.3s ease' }}
-              />
+              />}
 
               {/* Dots at score position */}
               {DIMENSIONS.map((dim, i) => {
-                const score = data.ratings[dim.key] ?? 5;
+                const score = data.ratings[dim.key];
+                if (score == null) return null;
                 const angle = i * angleStep - Math.PI / 2;
                 const r = (score / 10) * maxR;
                 const x = cx + r * Math.cos(angle);
@@ -138,14 +173,14 @@ export default function BalanceView({ setActivePage }) {
                 const pos = labelPos(i);
                 const angle = i * angleStep - Math.PI / 2;
                 const anchor = Math.abs(Math.cos(angle)) < 0.2 ? 'middle' : Math.cos(angle) > 0 ? 'start' : 'end';
-                const score = data.ratings[dim.key] ?? 5;
+                const score = data.ratings[dim.key];
                 return (
                   <g key={`label-${dim.key}`}>
                     <text x={pos.x} y={pos.y - 4} textAnchor={anchor} fontFamily="'Inter', sans-serif" fontSize="10" fontWeight="600" fill="rgba(27,31,29,0.45)">
                       {dim.label.toUpperCase()}
                     </text>
                     <text x={pos.x} y={pos.y + 12} textAnchor={anchor} fontFamily="'Inter', sans-serif" fontSize="13" fontWeight="700" fill={dim.color}>
-                      {score}
+                      {score ?? '—'}
                     </text>
                   </g>
                 );
@@ -156,13 +191,13 @@ export default function BalanceView({ setActivePage }) {
 
         {/* Sliders Grid */}
         {DIMENSIONS.map((dim, i) => (
-          <motion.div 
-            key={dim.key} 
-            custom={i + 1} 
-            variants={pageCard} 
+          <motion.div
+            key={dim.key}
+            custom={i + 1}
+            variants={pageCard}
             className="card"
-            style={{ 
-              padding: '20px', 
+            style={{
+              padding: '20px',
               display: 'flex', flexDirection: 'column', gap: '12px',
               background: '#FFFFFF',
               border: '1px solid rgba(27,31,29,0.08)'
@@ -171,19 +206,19 @@ export default function BalanceView({ setActivePage }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span className="card-title" style={{ color: '#1B1D1D' }}>{dim.label}</span>
               <span style={{ fontWeight: '700', color: dim.color, fontSize: '18px' }}>
-                {data.ratings[dim.key]} <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 'normal' }}>/ 10</span>
+                {data.ratings[dim.key] ?? 'Not rated'} {data.ratings[dim.key] != null && <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 'normal' }}>/ 10</span>}
               </span>
             </div>
-            
-            <input 
-              type="range" 
-              min="1" max="10" 
-              value={data.ratings[dim.key] ?? 5} 
-              onChange={e => changeRating(dim.key, e.target.value)} 
+
+            <input
+              type="range"
+              min="1" max="10"
+              value={data.ratings[dim.key] ?? 1} aria-label={`${dim.label} rating`} aria-valuetext={data.ratings[dim.key] == null ? 'Not rated' : `${data.ratings[dim.key]} out of 10`}
+              onChange={e => changeRating(dim.key, e.target.value)}
               className="flat-slider"
               style={{ accentColor: dim.color, width: '100%', height: '4px', borderRadius: '2px', background: 'rgba(27,31,29,0.08)' }}
             />
-            
+
             <AnimatePresence>
               {expandedNotes[dim.key] ? (
                 <motion.div
@@ -193,21 +228,21 @@ export default function BalanceView({ setActivePage }) {
                 >
                   <textarea
                     autoFocus
-                    placeholder={`What's making this a ${data.ratings[dim.key]}?`}
+                    placeholder="What is shaping this area right now?"
                     value={data.notes[dim.key] || ""}
                     onChange={e => changeNote(dim.key, e.target.value)}
                     rows={2}
-                    style={{ 
-                      width: '100%', marginTop: '8px', background: 'rgba(27,31,29,0.01)', 
-                      border: '1px solid rgba(27,31,29,0.12)', color: '#1B1D1D', 
+                    style={{
+                      width: '100%', marginTop: '8px', background: 'rgba(27,31,29,0.01)',
+                      border: '1px solid rgba(27,31,29,0.12)', color: '#1B1D1D',
                       borderRadius: '8px', padding: '10px', fontSize: '13px',
                       resize: 'none', outline: 'none', boxSizing: 'border-box'
                     }}
                   />
                 </motion.div>
               ) : (
-                <motion.button 
-                  onClick={() => toggleNote(dim.key)} 
+                <motion.button
+                  onClick={() => toggleNote(dim.key)}
                   whileHover={{ filter: 'brightness(1.2)' }}
                   whileTap={{ scale: 0.95 }}
                   style={{ alignSelf: 'flex-start', background: 'none', border: 'none', color: 'rgba(27,31,29,0.4)', fontSize: '12px', cursor: 'pointer', padding: '4px 0', fontWeight: 600, outline: 'none' }}
@@ -221,7 +256,7 @@ export default function BalanceView({ setActivePage }) {
       </motion.div>
 
       {/* Post-Assessment Resource Prompt */}
-      {lowestDim && (
+      {lowestDim && hasSavedAssessment && !dirty && (
         <PostAssessmentPrompt
           dimension={lowestDim}
           score={data.ratings[lowestDim.key]}
@@ -311,10 +346,10 @@ function MiniResourceCard({ resource }) {
         onMouseOut={e => e.currentTarget.style.background = 'rgba(27,31,29,0.02)'}
       >
         <img
-          src={resource.coverImageUrl}
+          src={coverUrlWithFallback(resource.coverImageUrl)}
           alt={resource.title}
           style={{ width: 40, height: 56, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }}
-          onError={e => { e.target.style.display = 'none'; }}
+          onError={e => { e.target.style.display = 'none'; }} onLoad={e => { if (isBlankCover(e.target)) e.target.style.display = 'none'; }}
         />
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>📚 Book</div>

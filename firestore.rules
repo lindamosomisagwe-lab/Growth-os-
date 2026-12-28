@@ -30,7 +30,8 @@ service cloud.firestore {
     match /wheel_scores/{docId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if false; // Snapshots are permanent history
+      allow update: if false; // Snapshots are not edited in place
+      allow delete: if isOwner(resource.data.userId); // owner account deletion
     }
 
     match /vault_letters/{docId} {
@@ -46,14 +47,34 @@ service cloud.firestore {
     match /xp_events/{docId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if false; // XP events are immutable
+      allow update: if false; // XP events are immutable
+      allow delete: if isOwner(resource.data.userId);
     }
 
-    // Consent records — readable by owner, never deletable
+    // Consent records — readable and erasable by owner, never edited
     match /consent_records/{docId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if false; // consent records are permanent
+      allow update: if false;
+      allow delete: if isOwner(resource.data.userId); // erased with the account
+    }
+
+    match /daily_logs/{docId} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId);
+      allow update, delete: if isOwner(resource.data.userId);
+    }
+
+    match /subgoals/{docId} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId);
+      allow update, delete: if isOwner(resource.data.userId);
+    }
+
+    match /tasks/{docId} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId);
+      allow update, delete: if isOwner(resource.data.userId);
     }
 
     // Default — deny everything not explicitly allowed

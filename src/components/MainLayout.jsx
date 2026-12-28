@@ -92,7 +92,7 @@ export default function MainLayout() {
             className="label-caps"
             style={{ letterSpacing: "0.2em", fontSize: "0.75rem" }}
           >
-            Growth OS
+            Ever in Draft
           </span>
 
           {/* Actions */}

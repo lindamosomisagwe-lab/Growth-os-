@@ -18,7 +18,8 @@ const CATEGORY_STYLES = {
 
 function TaskCheckbox({ done, onToggle }) {
   return (
-    <motion.div
+    <motion.button
+      type="button" aria-pressed={done} aria-label={done ? 'Mark subgoal not done' : 'Mark subgoal done'}
       onClick={onToggle}
       animate={done
         ? { backgroundColor: 'var(--teal)', borderColor: 'var(--teal)' }
@@ -46,7 +47,7 @@ function TaskCheckbox({ done, onToggle }) {
           </motion.svg>
         )}
       </AnimatePresence>
-    </motion.div>
+    </motion.button>
   );
 }
 
@@ -86,7 +87,7 @@ export default function GoalsView({ user }) {
     try {
       setLoading(true);
       // Fetch active goals
-      const goalsSnap = await getDocs(query(collection(db, 'goals'), where('userId', '==', user.uid), where('status', '==', 'active')));
+      const goalsSnap = await getDocs(query(collection(db, 'goals'), where('userId', '==', user.uid)));
       const subgoalsSnap = await getDocs(query(collection(db, 'subgoals'), where('userId', '==', user.uid)));
       
       const subgoalsList = subgoalsSnap.docs.map(d => ({
@@ -94,7 +95,7 @@ export default function GoalsView({ user }) {
         ...d.data()
       }));
 
-      const goalsList = goalsSnap.docs.map(d => {
+      const goalsList = goalsSnap.docs.filter(d => ['active','in-progress'].includes(d.data().status || 'active')).map(d => {
         const goalData = d.data();
         const goalId = d.id;
         
@@ -237,7 +238,7 @@ export default function GoalsView({ user }) {
       <div className="hud-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <h1 className="page-title" style={{ fontSize: '32px', fontWeight: 700, fontFamily: "'Playfair Display', Georgia, serif", color: '#1B1D1D', margin: 0 }}>Goals Map.</h1>
-          <div className="text-meta" style={{ marginTop: '4px', color: 'var(--text-secondary)', fontSize: '13px' }}>Chapter 1 — Foundation</div>
+          <div className="text-meta" style={{ marginTop: '4px', color: 'var(--text-secondary)', fontSize: '13px' }}>Your personal goals. Experiments are optional and separate; nothing here enrols you automatically.</div>
         </div>
         <button className="btn-primary" onClick={() => setIsAddingGoal(true)} style={{ padding: '10px 18px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, border: 'none', cursor: 'pointer' }}>+ Add Goal</button>
       </div>

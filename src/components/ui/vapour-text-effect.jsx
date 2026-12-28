@@ -11,7 +11,7 @@ export const Component = () => {
   return (
     <div className='bg-black h-screen w-screen flex justify-center items-center'>
       <VaporizeTextCycle
-        texts={["Growth OS", "Ready to plan your life?"]}
+        texts={["Ever in Draft", "Ready to plan your life?"]}
         font={{
           fontFamily: "Inter, sans-serif",
           fontSize: "70px",
@@ -34,7 +34,7 @@ export const Component = () => {
 };
 
 export default function VaporizeTextCycle({
-  texts = ["Growth OS", "Ready to plan your life?"],
+  texts = ["Ever in Draft", "Ready to plan your life?"],
   font = {
     fontFamily: "sans-serif",
     fontSize: "50px",
@@ -440,7 +440,7 @@ const renderCanvas = ({
 
   let textX;
   const textY = canvas.height / 2;
-  const currentText = framerProps.texts[currentTextIndex] || "Growth OS";
+  const currentText = framerProps.texts[currentTextIndex] || "Ever in Draft";
 
   if (framerProps.alignment === "center") {
     textX = canvas.width / 2;

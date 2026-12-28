@@ -66,7 +66,7 @@ export default function SignupPage() {
             letterSpacing: '-0.02em',
             marginBottom: '4px'
           }}>
-            Chapter
+            Ever in Draft
           </div>
           <div style={{
             fontSize: '14px',

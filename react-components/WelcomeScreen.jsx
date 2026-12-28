@@ -16,7 +16,7 @@ const WelcomeScreen = () => {
       <img 
         src="/logo.svg" 
         className="logo-animate" 
-        alt="Growth OS Logo" 
+        alt="Ever in Draft Logo" 
         style={{
           width: '120px',
           height: 'auto',
@@ -38,7 +38,7 @@ const WelcomeScreen = () => {
         letterSpacing: '0.1em',
         animation: 'scaleUp 2s ease-out'
       }}>
-        GROWTH OS
+        EVERINDRAFT
       </div>
       
       <style>{`

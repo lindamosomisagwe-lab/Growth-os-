@@ -5,7 +5,9 @@ import path from 'path';
 export default defineConfig(({ mode }) => {
   // Load env variables
   const env = loadEnv(mode, process.cwd(), '');
-  const useMock = env.VITE_USE_MOCK_FIREBASE !== 'false';
+  // Real Firebase is the default in every build. The localStorage mock is
+  // available only for explicit local development, never for production.
+  const useMock = mode === 'development' && env.VITE_USE_MOCK_FIREBASE === 'true';
 
   const alias = {};
   if (useMock) {
