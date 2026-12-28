@@ -199,7 +199,8 @@ export default function LandingPage() {
         </div>
 
         <section id="first-draft" className="v7-waitlist" aria-labelledby="waitlist-heading">
-          <Reveal>
+          <div className="v7-waitlist-grid">
+          <Reveal className="v7-waitlist-main">
             <p className="v7-label">The First Draft</p>
             <h2 id="waitlist-heading">Be first to read<br />the <em>next draft.</em></h2>
             <p className="v7-waitlist-copy">
@@ -240,6 +241,17 @@ export default function LandingPage() {
               </form>
             )}
           </Reveal>
+          <Reveal as="aside" className="v7-waitlist-panel" delay={0.15}>
+            <p className="v7-label v7-label-light">What happens next</p>
+            <p className="v7-waitlist-quote">An ordinary life,<br /><em>beautifully revised.</em></p>
+            <ol className="v7-waitlist-steps">
+              <li><span>01</span><p>Join the First Draft with your email.</p></li>
+              <li><span>02</span><p>Confirm your place from your inbox.</p></li>
+              <li><span>03</span><p>We write when the private beta opens.</p></li>
+            </ol>
+            <p className="v7-waitlist-panel-foot">Edition 01 · Always curious. Never finished.</p>
+          </Reveal>
+          </div>
         </section>
       </main>
 
