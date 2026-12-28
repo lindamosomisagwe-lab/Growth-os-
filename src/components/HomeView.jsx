@@ -4,6 +4,7 @@ import { db } from '../firebase-config';
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 import { normalizeRatings, wheelAverage, ratedCount } from '../lib/wheel';
 import { localDateKey } from '../lib/progress';
+import { Blob, Squiggle, ColourDots, Starburst } from './decor';
 
 export default function HomeView({ user, setActivePage }) {
   const [loading, setLoading] = useState(true);
@@ -97,10 +98,15 @@ export default function HomeView({ user, setActivePage }) {
           color: 'var(--text-secondary)',
           textTransform: 'uppercase',
           letterSpacing: '0.1em',
-          marginBottom: '24px'
+          marginBottom: '24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px'
         }}
       >
-        {greeting}
+        <span>{greeting}</span>
+        <ColourDots className="home-greeting-dots" />
       </motion.div>
 
       {/* 2. TODAY'S FOCUS */}
@@ -123,11 +129,16 @@ export default function HomeView({ user, setActivePage }) {
           borderLeftColor: 'var(--amber)',
           marginBottom: '20px',
           position: 'relative',
+          overflow: 'hidden',
           opacity: 1
         }}
       >
-        <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '16px' }}>
+        <Blob variant="pebble" colour="#DCA2C2" className="home-focus-blob drift-b" />
+        <Blob variant="bean" colour="#F4BC39" className="home-focus-blob-2 drift-a" />
+        <div style={{ position: 'relative', zIndex: 1 }}>
+        <div style={{ fontSize: '11px', fontWeight: 800, color: '#70172C', textTransform: 'uppercase', letterSpacing: '0.14em', marginBottom: '16px' }}>
           Today's focus
+          <Squiggle colour="#E56D3D" className="home-focus-squiggle" />
         </div>
 
         {activeGoal ? (
@@ -180,6 +191,7 @@ export default function HomeView({ user, setActivePage }) {
             </motion.button>
           </div>
         )}
+        </div>
       </motion.div>
 
       {/* 3. FIELD NOTES CALLOUT */}
@@ -249,13 +261,13 @@ export default function HomeView({ user, setActivePage }) {
             </>
           ) : vaultDays !== null && vaultDays <= 0 ? (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-              <div style={{ fontSize: '32px', marginBottom: '8px' }}>📬</div>
+              <Starburst colour="#F4BC39" className="home-empty-art" />
               <div style={{ fontSize: '16px', color: '#181817', fontWeight: 500 }}>Letter Ready</div>
               <div style={{ fontSize: '13px', color: 'var(--teal)', marginTop: '4px' }}>Tap to open</div>
             </div>
           ) : (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-              <div style={{ fontSize: '32px', marginBottom: '8px', opacity: 0.5 }}>📭</div>
+              <Blob variant="mound" colour="#DCA2C2" className="home-empty-art" />
               <div style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Your vault is empty</div>
             </div>
           )}
