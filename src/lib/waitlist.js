@@ -34,16 +34,27 @@ export async function submitWaitlist({ email, betaInterest, marketingConsent }) 
       await updateDoc(ref, mutable);
       return 'updated';
     } catch (err) {
-      if (err?.code !== 'not-found') throw err;
+      if (err?.code === 'not-found') {
+        await setDoc(ref, {
+          email: cleanEmail,
+          source: 'landing',
+          status: 'Waitlisted',
+          createdAt: serverTimestamp(),
+          ...mutable,
+        });
+        return 'created';
+      }
+      // A record saved under the original shape before the updated
+      // rules were published is missing the new fields; completing it
+      // in place keeps one record per email.
+      await setDoc(ref, {
+        email: cleanEmail,
+        source: 'landing',
+        status: 'Waitlisted',
+        ...mutable,
+      }, { merge: true });
+      return 'updated';
     }
-    await setDoc(ref, {
-      email: cleanEmail,
-      source: 'landing',
-      status: 'Waitlisted',
-      createdAt: serverTimestamp(),
-      ...mutable,
-    });
-    return 'created';
   };
 
   const saveLegacyShape = () => addDoc(collection(db, 'waitlist'), {
