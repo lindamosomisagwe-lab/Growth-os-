@@ -17,7 +17,7 @@ export default function TermsOfServicePage() {
           fontSize: '13px', color: 'rgba(232,224,213,0.4)',
           textDecoration: 'none', display: 'block', marginBottom: '40px'
         }}>
-          ← Back to Chapter
+          ← Back to Everindraft
         </Link>
 
         {/* Title */}
@@ -55,14 +55,14 @@ export default function TermsOfServicePage() {
             fontSize: '14px', color: 'rgba(232,224,213,0.75)',
             lineHeight: '1.65'
           }}>
-            Chapter is not a medical device. Your content belongs to you. 
+            Everindraft is not a medical device. Your content belongs to you. 
             Don't use it for illegal things. We aren't liable for indirect losses.
           </div>
         </div>
 
         <PolicySection title="1. Acceptance & Minimum Age">
           <p style={{ marginBottom: '16px', marginTop: 0 }}>
-            By using Chapter, you agree to these terms.
+            By using Everindraft, you agree to these terms.
           </p>
           <div style={{ marginBottom: '8px' }}><strong>Minimum age requirements:</strong></div>
           <ul style={{ paddingLeft: '20px', margin: 0, marginBottom: '16px' }}>
@@ -72,12 +72,12 @@ export default function TermsOfServicePage() {
             <li><strong>All other countries:</strong> 16 years or older</li>
           </ul>
           <p style={{ margin: 0 }}>
-            If you do not meet the minimum age requirement for your country, you may not use Chapter.
+            If you do not meet the minimum age requirement for your country, you may not use Everindraft.
           </p>
         </PolicySection>
 
-        <PolicySection title="2. What Chapter is">
-          Chapter is a personal productivity and wellness app.
+        <PolicySection title="2. What Everindraft is">
+          Everindraft is a personal productivity and wellness app.
           It is not a medical or mental health service.
           It is not a substitute for professional medical advice.
         </PolicySection>
@@ -89,38 +89,38 @@ export default function TermsOfServicePage() {
         </PolicySection>
 
         <PolicySection title="4. Your content">
-          You own everything you create in Chapter (goals, letters, notes).
+          You own everything you create in Everindraft (goals, letters, notes).
           We do not claim any ownership over your personal content.
           We use your content only to provide the service to you.
         </PolicySection>
 
         <PolicySection title="5. Acceptable use">
-          You may not use Chapter to store illegal content.
+          You may not use Everindraft to store illegal content.
           You may not attempt to access other users' accounts or data.
-          You may not use Chapter for any commercial purpose without permission.
+          You may not use Everindraft for any commercial purpose without permission.
         </PolicySection>
 
         <PolicySection title="6. Our service">
-          We provide Chapter on an "as is" basis.
+          We provide Everindraft on an "as is" basis.
           We aim for 99% uptime but cannot guarantee uninterrupted service.
           We may update or change features with notice where possible.
         </PolicySection>
 
         <PolicySection title="7. Liability limitation">
-          Chapter is not liable for any indirect or consequential losses.
+          Everindraft is not liable for any indirect or consequential losses.
           Our total liability is limited to the amount you paid us in the
           last 12 months (or £0 if you're on the free tier).
         </PolicySection>
 
         <PolicySection title="8. Mental health disclaimer">
-          Chapter is a wellness and goal tracking tool, not a medical device.
+          Everindraft is a wellness and goal tracking tool, not a medical device.
           If you are experiencing a mental health crisis, please contact:<br/><br/>
           <ul style={{ paddingLeft: '20px', margin: 0 }}>
             <li style={{ marginBottom: '8px' }}><strong>Samaritans:</strong> 116 123 (free, 24/7)</li>
             <li style={{ marginBottom: '8px' }}><strong>Crisis text line:</strong> Text SHOUT to 85258</li>
             <li><strong>NHS urgent mental health:</strong> 111</li>
           </ul><br/>
-          Chapter is not a substitute for professional support.
+          Everindraft is not a substitute for professional support.
         </PolicySection>
 
         <PolicySection title="9. Termination">
@@ -137,7 +137,7 @@ export default function TermsOfServicePage() {
           <ul style={{ paddingLeft: '20px', margin: 0, marginBottom: '16px' }}>
             <li style={{ marginBottom: '4px' }}>Users in Kenya are subject to the Kenya Data Protection Act 2019 and may raise data protection complaints with the ODPC at odpc.go.ke</li>
             <li style={{ marginBottom: '4px' }}>Users in California, USA have additional rights under the California Consumer Privacy Act (CCPA/CPRA) as described in our Privacy Policy</li>
-            <li style={{ marginBottom: '4px' }}>Users under 13 in the United States may not use Chapter under any circumstances (COPPA compliance)</li>
+            <li style={{ marginBottom: '4px' }}>Users under 13 in the United States may not use Everindraft under any circumstances (COPPA compliance)</li>
             <li>Users under 18 in Kenya require parental or guardian consent</li>
           </ul>
           <p style={{ margin: 0 }}>
@@ -146,7 +146,7 @@ export default function TermsOfServicePage() {
         </PolicySection>
 
         <PolicySection title="11. Contact">
-          lindamosomisagwe@gmail.com
+          everindraft@gmail.com
         </PolicySection>
 
       </div>

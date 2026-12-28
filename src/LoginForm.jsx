@@ -67,7 +67,7 @@ const LoginForm = () => {
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           marginBottom: '12px'
         }}>G</div>
-        <h2 style={{ fontSize: '18px', fontWeight: '700', color: '#FFF', margin: 0 }}>Growth OS</h2>
+        <h2 style={{ fontSize: '18px', fontWeight: '700', color: '#FFF', margin: 0 }}>Everindraft</h2>
       </div>
 
       {/* Tabs */}

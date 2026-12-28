@@ -88,7 +88,7 @@ export default function Splash({ onComplete }) {
       <div style={{ width: "90vw", maxWidth: "600px", padding: "1rem", display: "flex", flexDirection: "column", gap: "1.5rem", textAlign: "center" }}>
         <div style={{ width: "100%", height: "165px", display: "flex", justifyContent: "center", alignItems: "center", position: "relative" }}>
           <VaporizeTextCycle
-            texts={["Growth OS", "Ready to", "plan your", "life?"]}
+            texts={["Everindraft", "Ready to", "plan your", "life?"]}
             font={{
               fontFamily: "'Playfair Display', Georgia, serif",
               fontSize: isMobile ? "24px" : "36px",

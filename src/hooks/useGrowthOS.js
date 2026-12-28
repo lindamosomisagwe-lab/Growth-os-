@@ -1,5 +1,5 @@
 // src/hooks/useGrowthOS.js
-// Central data hook for Growth OS v2.
+// Central data hook for Everindraft (internal name kept from Growth OS).
 // All state lives in localStorage under "growth_os_v2".
 // Every mutation goes through a single `update(fn)` pathway
 // so the lastUpdated timestamp is always kept in sync.

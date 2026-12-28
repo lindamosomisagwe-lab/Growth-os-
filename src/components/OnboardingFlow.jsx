@@ -13,7 +13,7 @@ export default function OnboardingFlow({ onComplete }) {
   // 4: Step 3 of 4 (Daily Commitment minutes)
   // 5: Step 4 of 4 (Goal Summary & Consent Checkbox)
   // 6: Save Progress (Signup/Login)
-  // 7: Welcome Splash ("Welcome to Chapter")
+  // 7: Welcome Splash ("Welcome to Everindraft")
   const [step, setStep] = useState(1);
   
   // Quiz selections
@@ -195,7 +195,7 @@ export default function OnboardingFlow({ onComplete }) {
       <header style={{ width: '100%', maxWidth: '640px', margin: '0 auto', padding: '16px 0 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '16px' }}>
           <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '20px', fontWeight: 700, color: '#1B1D1D' }}>
-            Chapter
+            Everindraft
           </span>
           <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 500, color: '#8C918C' }}>
             Step {currentStep} of 4
@@ -217,7 +217,7 @@ export default function OnboardingFlow({ onComplete }) {
   const renderSplash = () => (
     <motion.div key="splash" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100vw', background: '#FAF9F6' }}>
       <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '36px', fontWeight: 700, color: '#1B1D1D', margin: 0 }}>
-        Chapter
+        Everindraft
       </h1>
       <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', color: '#8C918C', textTransform: 'uppercase', marginTop: '12px' }}>
         your story is being written
@@ -465,7 +465,7 @@ export default function OnboardingFlow({ onComplete }) {
               style={{ marginTop: '3px', accentColor: '#607A66', width: '16px', height: '16px', flexShrink: 0 }}
             />
             <span style={{ fontSize: '13px', color: '#5C615C', lineHeight: '1.5', userSelect: 'none' }}>
-              Optional: I consent to Chapter storing wellness data I choose to record (mood, journal entries, life-balance scores). Leave this unticked to continue without wellness consent; mood is always optional and you can still use Chapter.
+              Optional: I consent to Everindraft storing wellness data I choose to record (mood, journal entries, life-balance scores). Leave this unticked to continue without wellness consent; mood is always optional and you can still use Everindraft.
             </span>
           </label>
         </div>
@@ -611,7 +611,7 @@ export default function OnboardingFlow({ onComplete }) {
     <motion.div key="welcome" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', width: '100vw', background: '#FAF9F6' }}>
       <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}>
         <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '32px', fontWeight: 700, color: '#1B1D1D', margin: '0 0 16px' }}>
-          Welcome to Chapter.
+          Welcome to Everindraft.
         </h2>
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
@@ -652,7 +652,7 @@ export default function OnboardingFlow({ onComplete }) {
       {step >= 2 && step <= 6 && (
         <footer style={{ width: '100%', maxWidth: '640px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 0 0', borderTop: '1px solid rgba(27,31,29,0.04)' }}>
           <div style={{ fontSize: '13px', color: '#8C918C' }}>
-            © Chapter
+            © Everindraft
           </div>
           <div style={{ display: 'flex', gap: '20px' }}>
             <a href="/privacy" target="_blank" style={{ fontSize: '13px', color: '#8C918C', textDecoration: 'none' }}>Privacy</a>

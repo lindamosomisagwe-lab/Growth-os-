@@ -1,4 +1,4 @@
-# Chapter Firebase and deployment checklist (founder action required)
+# Everindraft Firebase and deployment checklist (founder action required)
 
 This branch does not deploy anything and does not change production data.
 
@@ -24,7 +24,7 @@ This branch does not deploy anything and does not change production data.
    testers have local entries they care about, ask them to export or copy
    them before the real-backend deploy, or plan a separate explicit import.
 6. Restrict Firebase project access to the smallest possible set of people.
-   Chapter is not end-to-end encrypted, and the privacy policy now says so.
+   Everindraft is not end-to-end encrypted, and the privacy policy now says so.
 
 ## Data model notes
 

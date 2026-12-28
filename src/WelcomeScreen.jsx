@@ -39,7 +39,7 @@ const WelcomeScreen = ({ skipAnimation }) => {
         position: 'relative',
         zIndex: 1
       }}>
-        Growth OS
+        Everindraft
       </div>
       
       <div style={{

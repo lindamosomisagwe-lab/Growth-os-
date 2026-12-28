@@ -66,7 +66,7 @@ export default function LoginPage() {
             letterSpacing: '-0.02em',
             marginBottom: '4px'
           }}>
-            Chapter
+            Everindraft
           </div>
           <div style={{
             fontSize: '14px',

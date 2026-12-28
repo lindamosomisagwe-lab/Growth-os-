@@ -8,7 +8,7 @@ export default function LandingPage() {
       {/* HEADER */}
       <header className="landing-header">
         <Link to="/" className="landing-logo">
-          Chapter
+          Everindraft
         </Link>
         <Link to="/login" className="landing-signin">
           Sign in
@@ -51,7 +51,7 @@ export default function LandingPage() {
           style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
         >
           <Link to="/signup" className="landing-btn">
-            Begin your first chapter
+            Begin your first draft
           </Link>
           <span className="landing-subtext">
             Takes under three minutes. No account needed to start.
@@ -62,7 +62,7 @@ export default function LandingPage() {
       {/* FOOTER */}
       <footer className="landing-footer">
         <div className="landing-footer-left">
-          © Chapter
+          © Everindraft
         </div>
         <div className="landing-footer-right">
           <Link to="/privacy" className="landing-footer-link">
