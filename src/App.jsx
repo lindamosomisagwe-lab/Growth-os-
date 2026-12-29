@@ -1,34 +1,24 @@
-import { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { Agentation } from 'agentation';
-import Dashboard from './Dashboard';
-import OnboardingFlow from './components/OnboardingFlow';
-import LandingPage from './components/LandingPage';
-import LoginPage from './components/LoginPage';
-import SignupPage from './components/SignupPage';
-import PrivacyPolicyPage from './components/PrivacyPolicyPage';
-import FounderDashboard from './components/FounderDashboard';
-import InviteGate from './components/InviteGate';
-import { isFounderEmail } from './lib/beta';
-import { trackReturningUser } from './lib/analytics';
-import TermsOfServicePage from './components/TermsOfServicePage';
-import { auth, db } from './firebase-config';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from './firebase-config';
+import LandingPage from './components/LandingPage';
+import { Loading } from './components/ui';
+import { isFounderEmail } from './lib/beta';
+import { trackReturningUser } from './lib/analytics';
+import { waitForAccess } from './lib/access';
 
-const ProtectedRoute = ({ user, authChecked, loadingData, onboardingComplete, children }) => {
-  if (!authChecked || loadingData) return <LoadingScreen />;
-  if (!user) return <Navigate to="/login" />;
-  if (!onboardingComplete) return <Navigate to="/onboarding" />;
-  return children;
-};
-
-const PublicOnlyRoute = ({ user, authChecked, loadingData, onboardingComplete, children }) => {
-  if (!authChecked || loadingData) return <LoadingScreen />;
-  if (user && onboardingComplete) return <Navigate to="/home" />;
-  if (user && !onboardingComplete) return <Navigate to="/onboarding" />;
-  return children;
-};
+const AppShell = lazy(() => import('./AppShell'));
+const Onboarding = lazy(() => import('./pages/Onboarding'));
+const authPage = (name) => lazy(() => import('./components/AuthPages').then((m) => ({ default: m[name] })));
+const LoginPage = authPage('LoginPage');
+const SignupPage = authPage('SignupPage');
+const InviteGate = authPage('InviteGate');
+const PrivacyPolicyPage = lazy(() => import('./components/PrivacyPolicyPage'));
+const TermsOfServicePage = lazy(() => import('./components/TermsOfServicePage'));
+const FounderDashboard = lazy(() => import('./components/FounderDashboard'));
+const DevNotes = import.meta.env.DEV ? lazy(() => import('agentation').then((m) => ({ default: m.Agentation }))) : null;
 
 // Remembers whether someone was signed in last time, so visitors see the
 // homepage straight away while returning people don't see it flash past.
@@ -43,125 +33,101 @@ const rememberSignedIn = (signedIn) => {
   } catch { /* storage unavailable */ }
 };
 
-const LoadingScreen = () => (
-  <div style={{ background: 'var(--bg-app)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-    <div style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Loading...</div>
-  </div>
-);
+const HOME_TITLE = document.title;
+const cleanName = (name) => (!name || name === 'Traveler' ? '' : name);
 
-const App = () => {
-  const [user, setUser] = useState(null);
-  const [authChecked, setAuthChecked] = useState(false);
-  const [onboardingComplete, setOnboardingComplete] = useState(false);
-  const [betaAccess, setBetaAccess] = useState(false);
-  const [accessPending, setAccessPending] = useState(false);
-  const [loadingData, setLoadingData] = useState(true);
-  const [authError, setAuthError] = useState('');
+async function loadAccount(user) {
+  const snap = await getDoc(doc(db, 'users', user.uid));
+  const data = snap.exists() ? snap.data() : {};
+  let still = false;
+  try {
+    const prefs = await getDoc(doc(db, 'users', user.uid, 'preferences', 'settings'));
+    still = prefs.exists() && prefs.data().reducedMotion === true;
+  } catch { /* the default is fine */ }
+  return {
+    onboarded: data.onboardingComplete === true,
+    // Founders and people already inside always pass; new accounts need an invite.
+    access: isFounderEmail(user.email) || data.betaAccess === true || data.onboardingComplete === true,
+    profile: { name: cleanName(user.displayName) || cleanName(data.name), mark: user.photoURL || '', still },
+  };
+}
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      rememberSignedIn(Boolean(currentUser));
-      if (currentUser) {
-        setUser(currentUser);
-        try {
-          const docRef = doc(db, 'users', currentUser.uid);
-          const snap = await getDoc(docRef);
-          const data = snap.exists() ? snap.data() : {};
-          setOnboardingComplete(data.onboardingComplete === true);
-          // Private beta: founder accounts and already-onboarded
-          // participants always pass; new accounts need an invite.
-          setBetaAccess(
-            isFounderEmail(currentUser.email)
-            || data.betaAccess === true
-            || data.onboardingComplete === true,
-          );
-          trackReturningUser(currentUser.uid);
-          // Signup and onboarding set this flag before creating the
-          // account, while the invite redemption and first user record
-          // are still being written. Recheck once instead of flashing
-          // the invite gate at a participant who just joined.
-          let pending = false;
-          try { pending = sessionStorage.getItem('eid_beta_pending') === '1'; } catch { pending = false; }
-          if (pending && !isFounderEmail(currentUser.email)
-              && data.betaAccess !== true && data.onboardingComplete !== true) {
-            setAccessPending(true);
-            setTimeout(async () => {
-              try {
-                const retry = await getDoc(doc(db, 'users', currentUser.uid));
-                const retryData = retry.exists() ? retry.data() : {};
-                setOnboardingComplete(retryData.onboardingComplete === true);
-                setBetaAccess(retryData.betaAccess === true || retryData.onboardingComplete === true);
-              } catch { /* gate will show; invite can be entered there */ }
-              try { sessionStorage.removeItem('eid_beta_pending'); } catch { /* ignore */ }
-              setAccessPending(false);
-            }, 2500);
-          }
-        } catch (err) {
-          console.error("Failed to fetch onboarding status", err);
-          setOnboardingComplete(false);
-          setBetaAccess(isFounderEmail(currentUser.email));
-          setAuthError('We could not load your beta access. Please refresh or sign in again.');
-        }
-      } else {
-        setUser(null);
-        setOnboardingComplete(false);
-        setBetaAccess(false);
-      }
-      setAuthChecked(true);
-      setLoadingData(false);
-    });
-    return () => unsubscribe();
-  }, []);
+function Screens() {
+  // state: checking | out | in | failed
+  const [session, setSession] = useState({ state: 'checking' });
+  const { pathname } = useLocation();
+  const current = useRef(null);
 
-  const path = window.location.pathname;
-  const checking = !authChecked || loadingData;
-  const showHomepageNow = checking && !user && path === '/' && !wasSignedIn();
-  if (checking && !showHomepageNow) return <BrowserRouter><LoadingScreen /></BrowserRouter>;
+  const enter = async (user) => {
+    setSession({ state: 'checking', user });
+    const message = await waitForAccess();
+    try {
+      const account = await loadAccount(user);
+      if (current.current !== user.uid) return;
+      setSession({ state: 'in', user, message, ...account });
+      trackReturningUser(user.uid);
+    } catch (err) {
+      console.error('Could not load the account:', err);
+      if (current.current === user.uid) setSession({ state: 'failed', user });
+    }
+  };
 
-  if (user && accessPending && path !== '/founder') {
-    return <BrowserRouter><LoadingScreen /></BrowserRouter>;
+  useEffect(() => onAuthStateChanged(auth, (user) => {
+    rememberSignedIn(Boolean(user));
+    if (!user) { current.current = null; setSession({ state: 'out' }); return; }
+    if (current.current === user.uid) return;
+    current.current = user.uid;
+    enter(user);
+  }), []);
+
+  const still = Boolean(session.profile?.still);
+  useEffect(() => { document.documentElement.dataset.reducedMotion = String(still); }, [still]);
+  useEffect(() => { if (['/', '/login', '/signup', '/onboarding'].includes(pathname)) document.title = HOME_TITLE; }, [pathname]);
+
+  const setProfile = (changes) => setSession((prev) => ({ ...prev, profile: { ...prev.profile, ...changes } }));
+  const { state, user, onboarded, access, profile } = session;
+
+  const open = ['/privacy', '/terms', '/founder'].includes(pathname);
+  if (!open) {
+    if (state === 'checking') {
+      // Sign-up stays on screen while it finishes, so its messages aren't lost.
+      const keepPage = !user && ((pathname === '/' && !wasSignedIn()) || pathname === '/login' || pathname === '/signup');
+      if (!keepPage) return <Loading />;
+    }
+    if (state === 'failed') {
+      return <div className="auth"><main><h1>We couldn’t open your draft</h1><p className="lead">Everything you’ve written is safe. Check your connection and try again.</p><button type="button" className="btn" onClick={() => enter(user)}>Try again</button></main></div>;
+    }
+    if (state === 'in' && !access) {
+      return <InviteGate user={user} message={session.message} onAccess={() => setSession((prev) => ({ ...prev, access: true }))} />;
+    }
   }
-  if (user && !betaAccess && path !== '/founder' && path !== '/privacy' && path !== '/terms') {
-    return <BrowserRouter>{authError && <p role="alert">{authError}</p>}<InviteGate user={user} onAccess={() => setBetaAccess(true)} /></BrowserRouter>;
-  }
+  const inside = state === 'in';
+  const home = onboarded ? '/today' : '/onboarding';
+  const visitor = (page) => (inside ? <Navigate to={home} replace /> : page);
 
+  return (
+    <Routes>
+      <Route path="/" element={visitor(<LandingPage />)} />
+      <Route path="/login" element={visitor(<LoginPage />)} />
+      <Route path="/signup" element={visitor(<SignupPage />)} />
+      <Route path="/privacy" element={<PrivacyPolicyPage />} />
+      <Route path="/terms" element={<TermsOfServicePage />} />
+      <Route path="/founder" element={<FounderDashboard />} />
+      <Route path="/onboarding" element={!inside ? <Navigate to="/signup" replace /> : onboarded ? <Navigate to="/today" replace />
+        : <Onboarding user={user} profile={profile} onComplete={({ name }) => setSession((prev) => ({ ...prev, onboarded: true, profile: { ...prev.profile, name } }))} />} />
+      <Route path="/*" element={!inside ? <Navigate to="/login" replace /> : !onboarded ? <Navigate to="/onboarding" replace />
+        : <AppShell user={user} profile={profile} onProfile={setProfile} />} />
+    </Routes>
+  );
+}
+
+export default function App() {
   return (
     <>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<PublicOnlyRoute user={user} authChecked={authChecked || showHomepageNow} loadingData={loadingData && !showHomepageNow} onboardingComplete={onboardingComplete}><LandingPage /></PublicOnlyRoute>} />
-          <Route path="/login" element={<PublicOnlyRoute user={user} authChecked={authChecked} loadingData={loadingData} onboardingComplete={onboardingComplete}><LoginPage /></PublicOnlyRoute>} />
-          <Route path="/signup" element={<PublicOnlyRoute user={user} authChecked={authChecked} loadingData={loadingData} onboardingComplete={onboardingComplete}><SignupPage /></PublicOnlyRoute>} />
-          
-          <Route path="/founder" element={<FounderDashboard />} />
-          <Route path="/privacy" element={<PrivacyPolicyPage />} />
-          <Route path="/terms" element={<TermsOfServicePage />} />
-          
-          <Route path="/onboarding" element={
-            (!user || !onboardingComplete) ? (
-              <OnboardingFlow onComplete={() => setOnboardingComplete(true)} />
-            ) : (
-              <Navigate to="/home" />
-            )
-          } />
-
-          <Route path="/*" element={
-            <ProtectedRoute user={user} authChecked={authChecked} loadingData={loadingData} onboardingComplete={onboardingComplete}>
-              <Dashboard user={user} />
-            </ProtectedRoute>
-          } />
-        </Routes>
+        <Suspense fallback={<Loading />}><Screens /></Suspense>
       </BrowserRouter>
-      {import.meta.env.DEV && (
-        <Agentation
-          endpoint="http://localhost:4747"
-          onSessionCreated={(sessionId) => {
-            console.log("Session started:", sessionId);
-          }}
-        />
-      )}
+      {DevNotes && <Suspense fallback={null}><DevNotes /></Suspense>}
     </>
   );
-};
-
-export default App;
+}

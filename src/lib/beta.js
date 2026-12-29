@@ -3,10 +3,6 @@
 // keep the two in sync. Client checks here only decide what to render.
 export const FOUNDER_EMAILS = ['lindasagwe@gmail.com', 'everindraft@gmail.com'];
 
-// Private feedback form (Tally). Replace with the real Tally link when it
-// exists; the founder dashboard links here for beta feedback.
-export const FEEDBACK_URL = 'https://tally.so/r/everindraft-feedback';
-
 export const BETA_COHORT_SIZE = 15;
 export const BETA_WEEKS = 4;
 

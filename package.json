@@ -13,18 +13,12 @@
     "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource-variable/newsreader": "^6.0.2",
     "@fontsource/gochi-hand": "^6.0.0",
-    "@radix-ui/react-slot": "^1.2.5",
     "@vercel/analytics": "^2.0.1",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "firebase": "^10.12.2",
     "framer-motion": "^12.40.0",
-    "lucide-react": "^1.17.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.17.0",
-    "recharts": "^2.12.7",
-    "tailwind-merge": "^3.6.0"
+    "react-router-dom": "^7.17.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
