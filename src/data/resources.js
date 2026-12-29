@@ -6,7 +6,7 @@ const item = (dimension, id, type, title, author, source, ref, description, star
 export const RESOURCES = [
   // mental_health
   item("mental_health", "mh-8", "video", "How to practice emotional first aid", "Guy Winch", "TED", "F2hc2FLOdhI", "We look after a cut finger better than a hurt feeling. A psychologist on how to change that.", 1),
-  item("mental_health", "mh-1", "book", "Why Has Nobody Told Me This Before?", "Dr. Julie Smith", "", "9780063116429", "A clinical psychologist’s everyday tools for low mood, worry and self-doubt. Good for dipping into."),
+  item("mental_health", "mh-1", "book", "Why Has Nobody Told Me This Before?", "Dr. Julie Smith", "", "9780063227934", "A clinical psychologist’s everyday tools for low mood, worry and self-doubt. Good for dipping into."),
   item("mental_health", "mh-9", "book", "Maybe You Should Talk to Someone", "Lori Gottlieb", "", "9781328662057", "A therapist sees a therapist. Funny, honest, and a kind way in if you’re curious about therapy."),
   item("mental_health", "mh-10", "book", "Self-Compassion", "Kristin Neff", "", "9780061733529", "The research behind being kinder to yourself, with exercises to try."),
   item("mental_health", "mh-2", "book", "The Body Keeps the Score", "Bessel van der Kolk", "", "9780670785933", "How trauma stays in the body and what can help. It describes difficult experiences, so go gently."),
@@ -67,7 +67,7 @@ export const RESOURCES = [
   // relationships
   item("relationships", "rl-7", "video", "What makes a good life?", "Robert Waldinger", "TED", "8KkKuTCFvzI", "Lessons from the longest study on happiness. The short answer is each other.", 1),
   item("relationships", "rl-8", "book", "All About Love", "bell hooks", "", "9780060959470", "Love as something we do, and can learn to do better."),
-  item("relationships", "rl-2", "book", "Attached", "Amir Levine & Rachel Heller", "", "9781591842484", "Why some of us cling and some of us run."),
+  item("relationships", "rl-2", "book", "Attached", "Amir Levine & Rachel Heller", "", "9781585429134", "Why some of us cling and some of us run."),
   item("relationships", "rl-1", "book", "Hold Me Tight", "Dr. Sue Johnson", "", "9780316113007", "Seven conversations for couples who want to feel closer."),
   item("relationships", "rl-9", "video", "The power of vulnerability", "Brené Brown", "TED", "iCvmsMzlF7o", "On letting ourselves be seen, from someone who studied it reluctantly."),
   item("relationships", "rl-10", "video", "10 ways to have a better conversation", "Celeste Headlee", "TED", "R1vskiVDwl4", "A radio host’s rules. The main one is to listen."),
