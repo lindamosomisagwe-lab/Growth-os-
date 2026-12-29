@@ -114,7 +114,7 @@ export default function PrivacyPolicyPage() {
             <li style={{ marginBottom: '8px' }}><strong>Deletion:</strong> delete your account and all data (Settings → Delete account)</li>
             <li style={{ marginBottom: '8px' }}><strong>Correction:</strong> update your profile at any time</li>
             <li style={{ marginBottom: '8px' }}><strong>Portability:</strong> download your data as JSON (Settings → Export data)</li>
-            <li style={{ marginBottom: '8px' }}><strong>Withdraw consent:</strong> delete your account at any time</li>
+            <li style={{ marginBottom: '8px' }}><strong>Withdraw consent:</strong> turn off Wellness details in Settings, or delete your account, at any time</li>
             <li><strong>Complaints:</strong> contact the ICO at <a href="https://ico.org.uk" target="_blank" rel="noreferrer" style={{ color: '#E56D3D' }}>ico.org.uk</a> if you have concerns</li>
           </ul>
         </PolicySection>

@@ -4,6 +4,7 @@ import { db } from "../firebase-config";
 import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, getDoc, setDoc } from "firebase/firestore";
 import { localDateKey, streakFromDateKeys } from "../lib/progress";
 import { track } from "../lib/analytics";
+import { getWellnessConsent, setWellnessConsent as saveWellnessConsent } from "../lib/consent";
 
 // Handle both real Firestore Timestamps and mock ISO strings
 const parseDate = (val) => {
@@ -44,7 +45,8 @@ export default function DailyLog({ user }) {
 
   useEffect(() => {
     if (!user) { setLoading(false); return; }
-    getDoc(doc(db,"users",user.uid)).then(s=>setWellnessConsent(s.exists() && s.data().wellnessConsent===true)).catch(()=>{}); fetchLogs();
+    getWellnessConsent(user.uid).then(setWellnessConsent).catch(() => {});
+    fetchLogs();
   }, [user]);
 
   const fetchLogs = async () => {
@@ -72,10 +74,21 @@ export default function DailyLog({ user }) {
     }
   };
 
+  const allowWellness = async () => {
+    setSaveError("");
+    try {
+      await saveWellnessConsent(user.uid, true);
+      setWellnessConsent(true);
+    } catch {
+      setSaveError("That choice could not be saved. Please try again.");
+    }
+  };
+
   const hasContent = Boolean(mood || win.trim() || intention.trim() || note.trim());
   const handleSave = async () => {
     if (!hasContent || !user) return;
     setIsSaving(true);
+    setSaveError("");
     try {
       await addDoc(collection(db, "daily_logs"), {
         userId: user.uid,
@@ -180,7 +193,8 @@ export default function DailyLog({ user }) {
           {new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
         </div>
 
-        {/* Mood */}
+        {/* Mood: only offered when it can be stored */}
+        {wellnessConsent ? (
         <section style={{ marginBottom: "24px" }}>
           <h3 style={{ fontSize: "15px", fontWeight: 600, color: "#181817", margin: "0 0 12px 0" }}>
             How is today going? <span style={{fontWeight:400,color:"var(--text-secondary)",fontSize:"12px"}}>(optional, tap again to clear)</span>
@@ -212,6 +226,16 @@ export default function DailyLog({ user }) {
             })}
           </div>
         </section>
+        ) : (
+          <section style={{ marginBottom: "24px", padding: "14px 16px", border: "1px dashed rgba(24,24,23,0.25)", borderRadius: "8px" }}>
+            <p style={{ margin: "0 0 10px", fontSize: "14px", lineHeight: 1.5 }}>
+              Mood, sleep, energy and reflections are off, because you have not agreed to store them. You can change this any time in Settings.
+            </p>
+            <button type="button" onClick={allowWellness} style={{ background: "#173D32", color: "#F7F1E5", border: "none", borderRadius: "8px", padding: "10px 16px", fontSize: "14px", fontWeight: 600, cursor: "pointer" }}>
+              Allow and store them
+            </button>
+          </section>
+        )}
 
         {/* Win & Intention */}
         <section style={{ display: "flex", flexDirection: "column", gap: "20px", marginBottom: "24px" }}>
@@ -244,7 +268,7 @@ export default function DailyLog({ user }) {
         </section>
 
         {/* Optional extras */}
-        {!showMore ? (
+        {wellnessConsent && (!showMore ? (
           <button
             onClick={() => setShowMore(true)}
             style={{
@@ -331,7 +355,9 @@ export default function DailyLog({ user }) {
               </div>
             </motion.section>
           </AnimatePresence>
-        )}
+        ))}
+
+        {saveError && <p role="alert" style={{ color: "#70172C", fontSize: "14px", margin: "16px 0 0" }}>{saveError}</p>}
 
         {/* Save button */}
         <button
@@ -442,7 +468,6 @@ export default function DailyLog({ user }) {
           <div style={{ fontSize: "13px" }}>Your first check-in will live here. Pick up where you left off, whenever you return.</div>
         </div>
       )}
-      {saveError && <p role="alert" style={{color:"#70172C"}}>{saveError}</p>}
     </div>
   );
 }

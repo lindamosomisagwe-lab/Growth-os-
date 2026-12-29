@@ -23,9 +23,11 @@ service cloud.firestore {
       // onboarding and invite status). Writing stays owner-only, and
       // subcollections below stay private to the owner.
       allow read: if isOwner(userId) || isFounder();
+      // Beta access and finished onboarding both open the app, so a new
+      // record may carry either only with an invite this person accepted.
       allow create: if isOwner(userId) && (isFounder()
-        || !('betaAccess' in request.resource.data)
-        || request.resource.data.betaAccess != true
+        || (request.resource.data.get('betaAccess', false) != true
+          && request.resource.data.get('onboardingComplete', false) != true)
         || ('inviteCode' in request.resource.data
           && get(/databases/$(database)/documents/beta_invites/$(request.resource.data.inviteCode)).data.acceptedBy == userId));
       allow update: if isOwner(userId) && (isFounder()
@@ -88,8 +90,11 @@ service cloud.firestore {
       allow create: if isOwner(request.resource.data.userId)
         && (!('mood' in request.resource.data) || request.resource.data.mood == null
           || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.wellnessConsent == true);
+      // Editing an older entry may keep the mood it already had.
       allow update: if isOwner(resource.data.userId)
+        && isOwner(request.resource.data.userId)
         && (!('mood' in request.resource.data) || request.resource.data.mood == null
+          || request.resource.data.mood == resource.data.get('mood', null)
           || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.wellnessConsent == true);
       allow delete: if isOwner(resource.data.userId);
     }
@@ -181,8 +186,8 @@ service cloud.firestore {
     }
 
     // Privacy-safe product analytics. Clients may only create events
-    // from the fixed event list with a small property map; only the
-    // founder may read them. No journal text, letter contents or mood
+    // from the fixed event list with a small property map; the founder
+    // may read them all, and people may read their own. No journal text, letter contents or mood
     // ratings are ever written here (enforced client-side by an
     // allowlist sanitiser, and properties are capped here).
     match /analytics_events/{docId} {
@@ -202,9 +207,11 @@ service cloud.firestore {
         && request.resource.data.props is map
         && request.resource.data.props.size() <= 8
         && request.resource.data.createdAt == request.time;
-      allow get, list: if isFounder();
+      // People may read and remove their own events, so an export and an
+      // account deletion can include them.
+      allow get, list: if isFounder() || isOwner(resource.data.userId);
       allow update: if false;
-      allow delete: if isFounder() || (request.auth != null && resource.data.userId == request.auth.uid);
+      allow delete: if isFounder() || isOwner(resource.data.userId);
     }
 
     // Default: deny everything not explicitly allowed

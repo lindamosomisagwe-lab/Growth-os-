@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { auth, db } from '../firebase-config';
 import { signOut, deleteUser, updateProfile, EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup } from 'firebase/auth';
-import { doc, getDoc, setDoc, collection, getDocs, query, where, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { collectAccountData, deleteAccountData } from '../lib/account';
+import { getWellnessConsent, setWellnessConsent } from '../lib/consent';
 
 const SettingsSectionLabel = ({ children, danger }) => (
   <div style={{
@@ -138,6 +140,23 @@ export default function SettingsPage({ user }) {
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isExporting, setIsExporting] = useState(false);
 
+  const [wellness, setWellness] = useState(false);
+  const [wellnessError, setWellnessError] = useState('');
+  useEffect(() => {
+    if (!user) return;
+    getWellnessConsent(user.uid).then(setWellness).catch(() => setWellnessError('We could not load this setting.'));
+  }, [user]);
+  const changeWellness = async (value) => {
+    setWellness(value);
+    setWellnessError('');
+    try {
+      await setWellnessConsent(user.uid, value);
+    } catch {
+      setWellness(!value);
+      setWellnessError('That did not save. Please try again.');
+    }
+  };
+
   // Load preferences
   useEffect(() => {
     if (!user) return;
@@ -187,34 +206,11 @@ export default function SettingsPage({ user }) {
     }
   };
 
-  const USER_ID_COLLECTIONS = [
-    'goals', 'subgoals', 'tasks', 'mood_logs', 'daily_logs',
-    'wheel_scores', 'vault_letters', 'xp_events', 'consent_records', 'analytics_events'
-  ];
-
-  const collectUserData = async () => {
-    const data = {};
-    for (const col of USER_ID_COLLECTIONS) {
-      const snap = await getDocs(query(collection(db, col), where('userId', '==', user.uid)));
-      data[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    }
-    // Documents keyed by uid rather than carrying a userId field.
-    const progressSnap = await getDoc(doc(db, 'user_progress', user.uid));
-    data.user_progress = progressSnap.exists() ? [{ id: progressSnap.id, ...progressSnap.data() }] : [];
-    const userSnap = await getDoc(doc(db, 'users', user.uid));
-    data.users = userSnap.exists() ? [{ id: userSnap.id, ...userSnap.data() }] : [];
-    for (const sub of ['preferences', 'onboarding']) {
-      const snap = await getDocs(collection(db, 'users', user.uid, sub));
-      data[`users_${sub}`] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    }
-    return data;
-  };
-
   const exportData = async () => {
     if (!user) return;
     setIsExporting(true);
     try {
-      const data = await collectUserData();
+      const data = await collectAccountData(user.uid);
       const json = JSON.stringify(data, (key, value) =>
         value && typeof value.toDate === 'function' ? value.toDate().toISOString() : value, 2);
       const blob = new Blob([json], { type: 'application/json' });
@@ -232,14 +228,6 @@ export default function SettingsPage({ user }) {
     }
   };
 
-  const deleteRefsInChunks = async (refs) => {
-    for (let i = 0; i < refs.length; i += 400) {
-      const batch = writeBatch(db);
-      refs.slice(i, i + 400).forEach(ref => batch.delete(ref));
-      await batch.commit();
-    }
-  };
-
   const deleteAccount = async () => {
     if (!user) return;
     try {
@@ -253,22 +241,11 @@ export default function SettingsPage({ user }) {
         if (!password) return;
         await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
       }
-      for (const col of USER_ID_COLLECTIONS) {
-        const snap = await getDocs(query(collection(db, col), where('userId', '==', user.uid)));
-        await deleteRefsInChunks(snap.docs.map(d => d.ref));
-      }
-      for (const sub of ['preferences', 'onboarding']) {
-        const snap = await getDocs(collection(db, 'users', user.uid, sub));
-        await deleteRefsInChunks(snap.docs.map(d => d.ref));
-      }
-      await deleteRefsInChunks([
-        doc(db, 'user_progress', user.uid),
-        doc(db, 'users', user.uid),
-      ]);
+      await deleteAccountData(user.uid);
       await deleteUser(user);
     } catch (err) {
       console.error("Delete account error", err);
-      alert("Failed to delete account. Sign in again and retry; nothing was hidden from you about the failure.");
+      alert("Your account could not be deleted. Please check your connection, sign in again and retry.");
     }
   };
 
@@ -345,6 +322,12 @@ export default function SettingsPage({ user }) {
 
       {/* DATA & PRIVACY */}
       <SettingsSectionLabel>Data & Privacy</SettingsSectionLabel>
+      <SettingsRow
+        title="Wellness details"
+        subtitle={wellnessError || 'Let check-ins store mood, sleep, energy, water and reflections. Turning this off keeps what you already saved.'}
+        right={<Toggle value={wellness} onChange={changeWellness} />}
+        onClick={() => changeWellness(!wellness)}
+      />
       <SettingsRow icon="📤" title={isExporting ? "Exporting..." : "Export my data"} subtitle="Download everything as JSON" right={<Chevron />} onClick={exportData} />
       <SettingsRow icon="🔒" title="Privacy policy" subtitle="How we handle your data" right={<Chevron />} onClick={() => window.open('/privacy', '_blank')} />
       <SettingsRow icon="📜" title="Terms of service" subtitle="Your rights and our rules" right={<Chevron />} onClick={() => window.open('/terms', '_blank')} />

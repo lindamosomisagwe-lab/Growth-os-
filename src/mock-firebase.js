@@ -172,6 +172,8 @@ export const signOut = async (authObj) => {
   notifyAuthState(null);
 };
 
+export const sendPasswordResetEmail = async () => {};
+
 export const updateProfile = async (user, profileData) => {
   const current = getMockUser();
   if (current && current.uid === user.uid) {
