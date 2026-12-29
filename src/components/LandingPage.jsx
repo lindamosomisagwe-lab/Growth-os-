@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import '@fontsource-variable/newsreader';
-import '@fontsource-variable/newsreader/wght-italic.css';
-import '@fontsource-variable/figtree';
-import '@fontsource/gochi-hand';
 import { submitWaitlist } from '../lib/waitlist';
 import { track } from '../lib/analytics';
 import heroImg from '../assets/hero.jpg';
@@ -83,7 +79,11 @@ export default function LandingPage() {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [honeypot, setHoneypot] = useState('');
-  useEffect(() => { track('landing_view'); }, []);
+  useEffect(() => {
+    track('landing_view');
+    // Links such as /#first-draft arrive before the page is drawn.
+    if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
 
   const joinWaitlist = async (event) => {
     event.preventDefault();

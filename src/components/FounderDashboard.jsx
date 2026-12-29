@@ -10,7 +10,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db } from '../firebase-config';
 import {
-  BETA_COHORT_SIZE, BETA_WEEKS, FEEDBACK_URL, PARTICIPANT_STATUSES,
+  BETA_COHORT_SIZE, BETA_WEEKS, PARTICIPANT_STATUSES,
   generateInviteCode, isFounderEmail, normaliseEmail,
 } from '../lib/beta';
 import {
@@ -22,14 +22,14 @@ import {
 // founder email allowlist; this component only renders what the rules
 // already allowed it to read. Ordinary accounts get no applicant data.
 const ink = '#181817';
-const muted = '#756A5D';
+const muted = '#62645B';
 const card = {
-  background: '#F7F1E5', border: '1px solid rgba(24,24,23,0.12)',
+  background: '#fff', border: '1px solid #DDD5C5',
   borderRadius: '12px', padding: '20px',
 };
-const heading = { fontFamily: "'Noto Serif Display', Georgia, serif", color: ink };
+const heading = { fontFamily: "'Newsreader Variable', Georgia, serif", color: ink };
 const button = {
-  background: '#173D32', color: '#F7F1E5', border: 'none', borderRadius: '8px',
+  background: '#70172C', color: '#F7F1E5', border: 'none', borderRadius: '8px',
   padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer',
 };
 const input = {
@@ -147,16 +147,15 @@ export default function FounderDashboard() {
   };
 
   const shell = (children) => (
-    <div className="eid-founder" style={{ background: '#EDE5D7', minHeight: '100vh', padding: '32px 20px 64px', fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
+    <div className="eid-founder" style={{ background: '#F7F1E5', minHeight: '100vh', padding: '32px 20px 64px', fontFamily: "'Figtree Variable', system-ui, sans-serif" }}>
       <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
           <div>
-            <div style={{ ...heading, fontSize: '30px', fontWeight: 700 }}>Ever in Draft<span style={{ color: '#F4BC39' }}>.</span></div>
+            <div style={{ ...heading, fontSize: '30px', fontWeight: 700 }}>Ever in Draft<span style={{ color: '#A6213F' }}>.</span></div>
             <div style={{ color: muted, fontSize: '14px' }}>Founder dashboard. Private beta, {BETA_COHORT_SIZE} testers over {BETA_WEEKS} weeks.</div>
           </div>
           <nav style={{ display: 'flex', gap: '16px', fontSize: '14px' }}>
-            <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#173D32', fontWeight: 600 }}>Beta feedback form</a>
-            <Link to="/" style={{ color: '#173D32', fontWeight: 600 }}>Site</Link>
+            <Link to="/" style={{ color: '#70172C', fontWeight: 600 }}>Site</Link>
             {user && <button onClick={() => signOut(auth)} style={{ ...button, background: 'transparent', color: '#70172C', padding: 0 }}>Sign out</button>}
           </nav>
         </header>
@@ -225,7 +224,7 @@ export default function FounderDashboard() {
 
   return shell(
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {notice && <div style={{ ...card, borderColor: '#F4BC39', fontSize: '14px' }}>{notice}</div>}
+      {notice && <div style={{ ...card, borderColor: '#A6213F', fontSize: '14px' }}>{notice}</div>}
       {loadState === 'loading' && <p style={{ color: muted }}>Loading registrations...</p>}
       {loadState === 'error' && <p style={{ color: '#70172C' }}>Something failed while loading. Please reload.</p>}
 

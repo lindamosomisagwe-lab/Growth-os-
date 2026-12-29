@@ -1,4 +1,4 @@
-// Resource Library — Curated content seeded into mock database
+// Resource Library
 // All video/podcast YouTube IDs manually verified from official channels.
 // Books link to Open Library Covers API using ISBN.
 
@@ -66,17 +66,6 @@ export const RESOURCES = [
     order: 5,
   },
   {
-    id: 'mh-6',
-    dimension: 'mental_health',
-    type: 'podcast',
-    title: "The Trauma and Addiction Expert",
-    author: "Dr. Gabor Maté",
-    description: "20+ years of family practice on trauma, addiction, and childhood development. Author of When the Body Says No.",
-    source: "The Diary of a CEO",
-    youtubeId: "gT8B252uP2k",
-    order: 6,
-  },
-  {
     id: 'mh-7',
     dimension: 'mental_health',
     type: 'podcast',
@@ -129,17 +118,6 @@ export const RESOURCES = [
     order: 3,
   },
   {
-    id: 'ph-4',
-    dimension: 'physical_health',
-    type: 'podcast',
-    title: "You Must Control Your Dopamine",
-    author: "Dr. Andrew Huberman",
-    description: "Stanford neuroscientist on dopamine, sleep, cold exposure, and daily habits for peak performance.",
-    source: "The Diary of a CEO",
-    youtubeId: "D5erEn23N1w",
-    order: 4,
-  },
-  {
     id: 'ph-5',
     dimension: 'physical_health',
     type: 'podcast',
@@ -149,28 +127,6 @@ export const RESOURCES = [
     source: "The Diary of a CEO",
     youtubeId: "qxxnRMT9C-8",
     order: 5,
-  },
-  {
-    id: 'ph-6',
-    dimension: 'physical_health',
-    type: 'podcast',
-    title: "The Longevity Expert: This Brain Hack Reverses Sleep Deprivation",
-    author: "Dr. Rhonda Patrick",
-    description: "Exercise, nitric oxide, neuroplasticity, and daily habits that grow or shrink your brain.",
-    source: "The Diary of a CEO",
-    youtubeId: "FN0_ow76hU8",
-    order: 6,
-  },
-  {
-    id: 'ph-7',
-    dimension: 'physical_health',
-    type: 'podcast',
-    title: "The Hidden Side Effects of Vaping",
-    author: "Dr. Mike",
-    description: "Cuts through fad diets, supplement hype, and medical misinformation with evidence-based advice.",
-    source: "The Diary of a CEO",
-    youtubeId: "FN0_ow76hU8",
-    order: 7,
   },
 
   // ─────────────────────────────────────────
@@ -296,17 +252,6 @@ export const RESOURCES = [
     youtubeId: "cj8ojSVgU9I",
     order: 5,
   },
-  {
-    id: 'lv-6',
-    dimension: 'life_vision',
-    type: 'podcast',
-    title: "The Direct Path To Purpose And Happiness",
-    author: "Gad Saad",
-    description: "The two decisions that matter most for a meaningful life — career and partner.",
-    source: "The Diary of a CEO",
-    youtubeId: "cj8ojSVgU9I",
-    order: 6,
-  },
 
   // ─────────────────────────────────────────
   // PERSONAL DEVELOPMENT
@@ -357,28 +302,6 @@ export const RESOURCES = [
     description: "Confidence as a buildable skill, not a fixed trait — from a championship coach.",
     youtubeId: "w-HYZv6HzAs",
     order: 4,
-  },
-  {
-    id: 'pd-5',
-    dimension: 'personal_development',
-    type: 'podcast',
-    title: "How Habits & Attention Are Engineered",
-    author: "Nir Eyal",
-    description: "How products shape behavior, and designing for empowerment instead of dependency.",
-    source: "The Diary of a CEO",
-    youtubeId: "yY4M6W_sH3k",
-    order: 5,
-  },
-  {
-    id: 'pd-6',
-    dimension: 'personal_development',
-    type: 'podcast',
-    title: "Why Your Goals Keep Failing You",
-    author: "Chris Williamson",
-    description: "Procrastination, consistency, and why doing less beats trying harder.",
-    source: "The Diary of a CEO",
-    youtubeId: "yY4M6W_sH3k",
-    order: 6,
   },
 
   // ─────────────────────────────────────────
@@ -441,17 +364,6 @@ export const RESOURCES = [
     source: "The Diary of a CEO",
     youtubeId: "vIbLQQ1i56Y",
     order: 5,
-  },
-  {
-    id: 'sp-6',
-    dimension: 'spirituality',
-    type: 'podcast',
-    title: "The Meaning Crisis Debate",
-    author: "Alok Kanojia, Alex O'Connor, Greg Koukl",
-    description: "Atheist vs Christian vs spiritualist perspectives on finding purpose.",
-    source: "The Diary of a CEO",
-    youtubeId: "vIbLQQ1i56Y",
-    order: 6,
   },
 
   // ─────────────────────────────────────────
@@ -577,76 +489,4 @@ export const RESOURCES = [
     youtubeId: "pz6jhMPA-2w",
     order: 5,
   },
-  {
-    id: 'rl-6',
-    dimension: 'relationships',
-    type: 'podcast',
-    title: "Why Independence Punishes Connection",
-    author: "Esther Perel",
-    description: "On modern relationships and the belief that we'll one day 'arrive.'",
-    source: "The Diary of a CEO",
-    youtubeId: "kYJj6S2h45I",
-    order: 6,
-  },
 ];
-
-export const DIMENSION_META = {
-  mental_health: {
-    label: "Mental Health",
-    icon: "🧠",
-    color: "#4969BA",
-    description: "Mind, mood & emotional wellbeing"
-  },
-  physical_health: {
-    label: "Physical Health",
-    icon: "💪",
-    color: "#173D32",
-    description: "Body, movement & longevity"
-  },
-  career_finances: {
-    label: "Career & Finances",
-    icon: "💼",
-    color: "#F4BC39",
-    description: "Work, wealth & career growth"
-  },
-  life_vision: {
-    label: "Life Vision",
-    icon: "🌟",
-    color: "#4969BA",
-    description: "Purpose, direction & meaning"
-  },
-  personal_development: {
-    label: "Personal Development",
-    icon: "📈",
-    color: "#70172C",
-    description: "Habits, mindset & growth"
-  },
-  spirituality: {
-    label: "Spirituality",
-    icon: "✨",
-    color: "#E56D3D",
-    description: "Inner peace & deeper meaning"
-  },
-  creativity: {
-    label: "Creativity",
-    icon: "🎨",
-    color: "#DCA2C2",
-    description: "Art, expression & creative flow"
-  },
-  relationships: {
-    label: "Relationships",
-    icon: "❤️",
-    color: "#70172C",
-    description: "Love, connection & belonging"
-  },
-};
-
-export function getResourcesForDimension(dimension) {
-  return RESOURCES
-    .filter(r => r.dimension === dimension)
-    .sort((a, b) => a.order - b.order);
-}
-
-export function getTopResourcesForDimension(dimension, count = 3) {
-  return getResourcesForDimension(dimension).slice(0, count);
-}

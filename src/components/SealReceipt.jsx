@@ -102,7 +102,7 @@ export default function SealReceipt({ receipt, onClose }) {
                 ))}
                 <div className="eid-receipt-rule" />
                 <div className="eid-receipt-barcode" aria-hidden="true" />
-                <p className="eid-receipt-message">See you on the other side.</p>
+                <p className="eid-receipt-message">see you on the other side</p>
               </motion.div>
             </motion.div>
           </div>
