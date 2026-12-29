@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../firebase-config';
 import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { track } from '../lib/analytics';
+import SealReceipt from './SealReceipt';
 
 // Helper: parse date from Firestore Timestamp or ISO string
 const parseDate = (val) => {
@@ -125,6 +126,7 @@ export default function VaultView({ user }) {
   const [body, setBody] = useState('');
   const [revealDateStr, setRevealDateStr] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [sealReceipt, setSealReceipt] = useState(null);
 
   useEffect(() => {
     if (!user) { setLoading(false); return; }
@@ -171,6 +173,7 @@ export default function VaultView({ user }) {
         status: 'sealed',
       });
       track('vault_used', { action: 'sealed' });
+      setSealReceipt({ title: subject, sealedDate: new Date(), openDate: revealDate });
       setShowModal(false);
       setSubject(''); setBody(''); setRevealDateStr('');
       fetchLetters();
@@ -406,6 +409,11 @@ export default function VaultView({ user }) {
           </div>
         )}
       </AnimatePresence>
+
+      {/* SEAL RECEIPT POP-UP */}
+      {sealReceipt && (
+        <SealReceipt receipt={sealReceipt} onClose={() => setSealReceipt(null)} />
+      )}
     </div>
   );
 }
