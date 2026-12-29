@@ -127,6 +127,7 @@ export default function VaultView({ user }) {
   const [revealDateStr, setRevealDateStr] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [sealReceipt, setSealReceipt] = useState(null);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (!user) { setLoading(false); return; }
@@ -156,21 +157,23 @@ export default function VaultView({ user }) {
   const setPresetDate = (months) => {
     const d = new Date();
     d.setMonth(d.getMonth() + months);
-    setRevealDateStr(d.toISOString().split('T')[0]);
+    setRevealDateStr(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
   };
 
   const handleSaveLetter = async () => {
     if (!subject || !body || !revealDateStr) return;
     setIsSaving(true);
     try {
-      const revealDate = new Date(revealDateStr);
+const [y,m,d] = revealDateStr.split('-').map(Number); const revealDate = new Date(y, m-1, d);
+      const tomorrow = new Date(); tomorrow.setHours(0,0,0,0); tomorrow.setDate(tomorrow.getDate()+1);
+      if (revealDate < tomorrow) { setSaveError('Choose a future date for your letter.'); setIsSaving(false); return; }
       await addDoc(collection(db, 'vault_letters'), {
         userId: user.uid,
         subject,
         body,
         revealDate: Timestamp.fromDate(revealDate),
         createdAt: serverTimestamp(),
-        status: 'sealed',
+        status: 'sealed', revealDateKey: revealDateStr,
       });
       track('vault_used', { action: 'sealed' });
       setSealReceipt({ title: subject, sealedDate: new Date(), openDate: revealDate });
@@ -178,7 +181,7 @@ export default function VaultView({ user }) {
       setSubject(''); setBody(''); setRevealDateStr('');
       fetchLetters();
     } catch (err) {
-      console.error('Failed to save letter', err);
+      setSaveError('Your letter could not be sealed. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -414,6 +417,7 @@ export default function VaultView({ user }) {
       {sealReceipt && (
         <SealReceipt receipt={sealReceipt} onClose={() => setSealReceipt(null)} />
       )}
+      {saveError && <p role="alert" style={{color:"#70172C"}}>{saveError}</p>}
     </div>
   );
 }

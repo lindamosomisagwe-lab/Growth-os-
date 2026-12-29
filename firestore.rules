@@ -23,7 +23,17 @@ service cloud.firestore {
       // onboarding and invite status). Writing stays owner-only, and
       // subcollections below stay private to the owner.
       allow read: if isOwner(userId) || isFounder();
-      allow write: if isOwner(userId);
+      allow create: if isOwner(userId) && (isFounder()
+        || !('betaAccess' in request.resource.data)
+        || request.resource.data.betaAccess != true
+        || ('inviteCode' in request.resource.data
+          && get(/databases/$(database)/documents/beta_invites/$(request.resource.data.inviteCode)).data.acceptedBy == userId));
+      allow update: if isOwner(userId) && (isFounder()
+        || (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['betaAccess','onboardingComplete'])
+          || (('inviteCode' in request.resource.data)
+            && get(/databases/$(database)/documents/beta_invites/$(request.resource.data.inviteCode)).data.acceptedBy == userId)
+          || resource.data.betaAccess == true));
+      allow delete: if isOwner(userId);
     }
     match /users/{userId}/{document=**} {
       allow read, write: if isOwner(userId);
@@ -75,8 +85,13 @@ service cloud.firestore {
 
     match /daily_logs/{docId} {
       allow read: if isOwner(resource.data.userId);
-      allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId)
+        && (!('mood' in request.resource.data) || request.resource.data.mood == null
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.wellnessConsent == true);
+      allow update: if isOwner(resource.data.userId)
+        && (!('mood' in request.resource.data) || request.resource.data.mood == null
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.wellnessConsent == true);
+      allow delete: if isOwner(resource.data.userId);
     }
 
     match /subgoals/{docId} {
@@ -189,7 +204,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow get, list: if isFounder();
       allow update: if false;
-      allow delete: if isFounder();
+      allow delete: if isFounder() || (request.auth != null && resource.data.userId == request.auth.uid);
     }
 
     // Default: deny everything not explicitly allowed

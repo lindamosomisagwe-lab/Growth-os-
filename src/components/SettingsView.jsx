@@ -189,7 +189,7 @@ export default function SettingsPage({ user }) {
 
   const USER_ID_COLLECTIONS = [
     'goals', 'subgoals', 'tasks', 'mood_logs', 'daily_logs',
-    'wheel_scores', 'vault_letters', 'xp_events', 'consent_records'
+    'wheel_scores', 'vault_letters', 'xp_events', 'consent_records', 'analytics_events'
   ];
 
   const collectUserData = async () => {
@@ -316,7 +316,7 @@ export default function SettingsPage({ user }) {
       {/* NOTIFICATIONS */}
       <SettingsSectionLabel>Notifications</SettingsSectionLabel>
       <SettingsRow
-        title="Daily reminder" subtitle="Remind me to check in each day"
+        title="Daily reminder" subtitle="Coming soon. Reminders are not available yet."
         right={<Toggle value={prefs.dailyReminder} onChange={v => savePref('dailyReminder', v)} />}
         onClick={() => savePref('dailyReminder', !prefs.dailyReminder)}
       />
@@ -338,7 +338,7 @@ export default function SettingsPage({ user }) {
         }
       />
       <SettingsRow
-        title="Vault unlocks" subtitle="Alert when a letter is ready to open"
+        title="Vault unlocks" subtitle="Coming soon. Vault alerts are not available yet."
         right={<Toggle value={prefs.vaultAlerts} onChange={v => savePref('vaultAlerts', v)} />}
         onClick={() => savePref('vaultAlerts', !prefs.vaultAlerts)}
       />
