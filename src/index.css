@@ -2218,3 +2218,38 @@ button.nav-item.active{background:#fff!important;color:#70172C!important}
 .v7-waitlist-photo{margin:0;min-height:100%;overflow:hidden}
 .v7-waitlist-photo img{display:block;width:100%;height:100%;min-height:640px;object-fit:cover;object-position:center}
 @media(max-width:900px){.v7-waitlist-photo img{min-height:420px;height:420px}}
+
+/* Seal-letter receipt printer pop-up */
+.eid-receipt-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:6vh 20px 20px;overflow-y:auto}
+.eid-receipt-backdrop{position:absolute;inset:0;background:rgba(24,10,14,.55);backdrop-filter:blur(5px)}
+.eid-receipt-wrap{position:relative;width:min(360px,100%);display:flex;flex-direction:column;align-items:center}
+.eid-printer{position:relative;z-index:2;width:100%;border-radius:28px;padding:16px 16px 34px;color:#f7e8ec;background:linear-gradient(180deg,#8a2440,#70172C 48%,#4d0f1e);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.4),0 30px 44px -24px rgba(60,8,22,.85)}
+.eid-printer.is-printing{animation:eid-printer-buzz .22s linear infinite}
+@keyframes eid-printer-buzz{0%,100%{transform:translateY(0)}25%{transform:translateY(.7px)}75%{transform:translateY(.4px)}}
+.eid-printer-screen{display:flex;align-items:center;justify-content:space-between;border-radius:16px;background:#20060d;padding:14px 16px;box-shadow:inset 0 2px 7px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.16)}
+.eid-printer-label{margin:0;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#dca2c2}
+.eid-printer-total{margin:2px 0 0;font-family:'Noto Serif Display',Georgia,serif;font-style:italic;font-size:28px;line-height:1.1;color:#fff}
+.eid-printer-status{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:#e9c3d2}
+.eid-printer-dot{width:8px;height:8px;border-radius:50%;background:#53e08d;box-shadow:0 0 8px #53e08d}
+.eid-printer-dot.is-amber{background:#ffc14d;box-shadow:0 0 8px #ffc14d;animation:eid-dot-pulse 1s ease-in-out infinite}
+@keyframes eid-dot-pulse{50%{opacity:.4}}
+.eid-printer-button{margin-top:12px;width:100%;height:50px;border:none;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#fff8e8,#efe2c4);color:#4d0f1e;font-size:15px;font-weight:700;letter-spacing:.02em;box-shadow:inset 0 1px 0 #fff,0 3px 0 #2b060f;transition:transform .1s,box-shadow .1s}
+.eid-printer-button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff,0 1px 0 #2b060f}
+.eid-printer-slot{position:absolute;left:24px;right:24px;bottom:12px;height:11px;border-radius:999px;background:#160309;box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.22)}
+.eid-receipt-paper-clip{position:relative;z-index:1;width:calc(100% - 64px);margin-top:-16px;overflow:hidden;padding-bottom:26px}
+.eid-receipt-paper{cursor:grab;touch-action:none;filter:drop-shadow(0 16px 16px rgba(40,10,18,.28))}
+.eid-receipt-paper:active{cursor:grabbing}
+.eid-receipt-feed{background:linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8);color:#2a2926;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.6;padding:26px 20px 30px;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),97.5% 100%,95% calc(100% - 7px),92.5% 100%,90% calc(100% - 7px),87.5% 100%,85% calc(100% - 7px),82.5% 100%,80% calc(100% - 7px),77.5% 100%,75% calc(100% - 7px),72.5% 100%,70% calc(100% - 7px),67.5% 100%,65% calc(100% - 7px),62.5% 100%,60% calc(100% - 7px),57.5% 100%,55% calc(100% - 7px),52.5% 100%,50% calc(100% - 7px),47.5% 100%,45% calc(100% - 7px),42.5% 100%,40% calc(100% - 7px),37.5% 100%,35% calc(100% - 7px),32.5% 100%,30% calc(100% - 7px),27.5% 100%,25% calc(100% - 7px),22.5% 100%,20% calc(100% - 7px),17.5% 100%,15% calc(100% - 7px),12.5% 100%,10% calc(100% - 7px),7.5% 100%,5% calc(100% - 7px),2.5% 100%,0 calc(100% - 7px))}
+.eid-receipt-brand{margin:0;text-align:center;font-family:'Noto Serif Display',Georgia,serif;font-size:21px;font-weight:700;color:#70172C}
+.eid-receipt-sub{margin:2px 0 0;text-align:center;font-size:11px}
+.eid-receipt-rule{margin:12px 0;border-top:1px dashed rgba(42,41,38,.4)}
+.eid-receipt-line{display:flex;justify-content:space-between;gap:16px;margin:5px 0;animation:eid-receipt-line-in .3s ease both}
+.eid-receipt-line span:last-child{text-align:right;font-weight:700}
+@keyframes eid-receipt-line-in{from{opacity:0}to{opacity:1}}
+.eid-receipt-barcode{height:36px;margin-top:14px;background:repeating-linear-gradient(90deg,#2a2926 0 2px,transparent 2px 5px,#2a2926 5px 6px,transparent 6px 11px,#2a2926 11px 14px,transparent 14px 17px)}
+.eid-receipt-message{margin:10px 0 0;text-align:center;font-style:italic}
+.eid-receipt-close{margin-top:6px;background:none;border:none;color:#fff;font-size:12px;letter-spacing:.28em;text-transform:uppercase;cursor:pointer;padding:10px}
+@media(prefers-reduced-motion:reduce){
+ .eid-printer.is-printing,.eid-printer-dot.is-amber{animation:none}
+ .eid-receipt-feed,.eid-receipt-line{animation:none}
+}
