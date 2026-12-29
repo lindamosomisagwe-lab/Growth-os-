@@ -60,7 +60,7 @@ export default function OnboardingFlow({ onComplete }) {
       const userRecord = {
         email: user.email,
         displayName: user.displayName || existingUser.data()?.displayName || 'Traveler',
-        onboardingComplete: true,
+        onboardingComplete: true, wellnessConsent: healthConsent,
         primaryLifeArea: lifeArea,
         dailyCommitment: `${commitment}min`,
       };

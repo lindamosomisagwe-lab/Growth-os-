@@ -74,8 +74,8 @@ export default function LandingPage() {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  useEffect(() => { track('landing_view'); }, []);
 
-  useEffect(() => { track('landing_view');  }, []);
 
   const joinWaitlist = async (event) => {
     event.preventDefault();

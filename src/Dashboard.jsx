@@ -18,7 +18,7 @@ const ROUTES = {
   '/you': 'you', '/profile': 'you', '/settings': 'you',
 };
 const PATHS = { today:'/today', discover:'/discover', experiments:'/experiments', archive:'/archive', you:'/you',
-  home:'/today', balance:'/discover', library:'/discover', goals:'/experiments', vault:'/archive', profile:'/you', settings:'/you' };
+  home:'/today', balance:'/discover', library:'/discover', goals:'/experiments', vault:'/archive', checkin:'/check-in', profile:'/you', settings:'/you' };
 
 function SubNav({ options, value, onChange, label }) {
   return (
@@ -40,7 +40,7 @@ export default function Dashboard({ user }) {
   const initialYou = location.pathname === '/settings' ? 'settings' : 'profile';
   const [discoverTab, setDiscoverTab] = useState(initialDiscover);
   const [youTab, setYouTab] = useState(initialYou);
-  const [todayTab, setTodayTab] = useState('focus');
+  const [todayTab, setTodayTab] = useState(location.pathname === '/check-in' ? 'checkin' : 'focus');
 
   const setActivePage = (page) => navigate(PATHS[page] || '/today');
 

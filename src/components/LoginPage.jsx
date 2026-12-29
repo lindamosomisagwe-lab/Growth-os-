@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../firebase-config';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -25,6 +25,7 @@ export default function LoginPage() {
     }
   };
 
+const handleReset = async () => { if (!email) { setError('Enter your email first, then choose forgotten password.'); return; } try { await sendPasswordResetEmail(auth, email); setError('If an account uses that email, a password reset link is on its way.'); } catch { setError('We could not send a reset link. Please check the email and try again.'); } };
   const handleEmail = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -242,7 +243,7 @@ export default function LoginPage() {
             >
               {loading ? 'Signing in...' : 'Sign in →'}
             </button>
-          </form>
+          <button type="button" onClick={handleReset}>Forgotten password?</button></form>
 
           {/* Signup link */}
           <div style={{

@@ -43,6 +43,7 @@ const App = () => {
   const [betaAccess, setBetaAccess] = useState(false);
   const [accessPending, setAccessPending] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
+  const [authError, setAuthError] = useState('');
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -85,6 +86,7 @@ const App = () => {
           console.error("Failed to fetch onboarding status", err);
           setOnboardingComplete(false);
           setBetaAccess(isFounderEmail(currentUser.email));
+          setAuthError('We could not load your beta access. Please refresh or sign in again.');
         }
       } else {
         setUser(null);
@@ -97,16 +99,14 @@ const App = () => {
     return () => unsubscribe();
   }, []);
 
-  if (!authChecked || loadingData) {
-    return <LoadingScreen />;
-  }
+  if (!authChecked || loadingData) return <BrowserRouter><LoadingScreen /></BrowserRouter>;
 
   const path = window.location.pathname;
   if (user && accessPending && path !== '/founder') {
-    return <LoadingScreen />;
+    return <BrowserRouter><LoadingScreen /></BrowserRouter>;
   }
   if (user && !betaAccess && path !== '/founder' && path !== '/privacy' && path !== '/terms') {
-    return <InviteGate user={user} onAccess={() => setBetaAccess(true)} />;
+    return <BrowserRouter>{authError && <p role="alert">{authError}</p>}<InviteGate user={user} onAccess={() => setBetaAccess(true)} /></BrowserRouter>;
   }
 
   return (

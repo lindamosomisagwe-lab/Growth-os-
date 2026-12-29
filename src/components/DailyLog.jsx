@@ -33,6 +33,8 @@ export default function DailyLog({ user }) {
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [expandedLogId, setExpandedLogId] = useState(null);
+  const [wellnessConsent, setWellnessConsent] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const [showMore, setShowMore] = useState(false);
   const [hydration, setHydration] = useState(0);
@@ -42,7 +44,7 @@ export default function DailyLog({ user }) {
 
   useEffect(() => {
     if (!user) { setLoading(false); return; }
-    fetchLogs();
+    getDoc(doc(db,"users",user.uid)).then(s=>setWellnessConsent(s.exists() && s.data().wellnessConsent===true)).catch(()=>{}); fetchLogs();
   }, [user]);
 
   const fetchLogs = async () => {
@@ -77,13 +79,13 @@ export default function DailyLog({ user }) {
     try {
       await addDoc(collection(db, "daily_logs"), {
         userId: user.uid,
-        mood: mood || null,
+        mood: wellnessConsent ? (mood || null) : null,
         win: win.trim(),
         intention: intention.trim(),
-        hydration: showMore ? hydration : 0,
-        sleep: showMore ? sleep : null,
-        energy: showMore ? energy : null,
-        note: showMore ? note.trim() : "",
+        hydration: wellnessConsent && showMore ? hydration : 0,
+        sleep: wellnessConsent && showMore ? sleep : null,
+        energy: wellnessConsent && showMore ? energy : null,
+        note: wellnessConsent && showMore ? note.trim() : "",
         localDateKey: localDateKey(),
         createdAt: serverTimestamp(),
       });
@@ -115,7 +117,7 @@ export default function DailyLog({ user }) {
       setTimeout(() => setSaveSuccess(false), 3000);
       fetchLogs();
     } catch (err) {
-      console.error("Failed to save check-in:", err);
+      setSaveError("Your check-in could not be saved. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -440,6 +442,7 @@ export default function DailyLog({ user }) {
           <div style={{ fontSize: "13px" }}>Your first check-in will live here. Pick up where you left off, whenever you return.</div>
         </div>
       )}
+      {saveError && <p role="alert" style={{color:"#70172C"}}>{saveError}</p>}
     </div>
   );
 }

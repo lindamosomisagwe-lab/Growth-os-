@@ -19,11 +19,19 @@ export default function HomeView({ user, setActivePage }) {
 
     const fetchData = async () => {
       try {
-        setCheckInDays(new Set(logKeys.filter(Boolean)).size);
+const [logSnap, subSnap, userSnap] = await Promise.all([
+          getDocs(query(collection(db, 'daily_logs'), where('userId', '==', user.uid))),
+          getDocs(query(collection(db, 'subgoals'), where('userId', '==', user.uid))),
+          getDoc(doc(db, 'users', user.uid)),
+        ]);
+        const logs = logSnap.docs.map(d => d.data());
+        setCheckInDays(new Set(logs.map(l => l.dateKey || l.date || (l.createdAt?.toDate ? localDateKey(l.createdAt.toDate()) : '')).filter(Boolean)).size);
+        const subgoals = subSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const profileName = userSnap.exists() ? userSnap.data().name : '';
 
         const hour = new Date().getHours();
         const timeOfDay = hour < 12 ? 'MORNING' : hour < 18 ? 'AFTERNOON' : 'EVENING';
-        const name = user.displayName ? user.displayName.split(' ')[0].toUpperCase() : 'TRAVELER';
+        const rawName = profileName || user.displayName || ''; const name = rawName ? rawName.split(' ')[0].toUpperCase() : 'TRAVELER';
         setGreeting(`GOOD ${timeOfDay}, ${name}`);
 
         // Active personal goal, including the legacy onboarding status.
@@ -31,7 +39,9 @@ export default function HomeView({ user, setActivePage }) {
         const activeGoals = goalSnap.docs
           .map(d => ({ id: d.id, ...d.data() }))
           .filter(g => ['active', 'in-progress'].includes(g.status || 'active'));
-        setActiveGoal(activeGoals[0] || null);
+        const goal = activeGoals[0] || null;
+        if (goal) { const steps = subgoals.filter(s => s.goalId === goal.id); goal.progressPercent = steps.length ? Math.round(steps.filter(s=>s.completed).length/steps.length*100) : 0; goal.nextAction = steps.find(s=>!s.completed)?.title || ''; }
+        setActiveGoal(goal);
 
         // Same saved Wheel of Life snapshot Balance uses.
         const wheelSnap = await getDocs(query(collection(db, 'wheel_scores'), where('userId', '==', user.uid)));
@@ -168,7 +178,7 @@ export default function HomeView({ user, setActivePage }) {
                 padding: '0 20px', background: 'rgba(24,24,23,0.04)', borderRadius: '12px',
                 color: 'var(--text-secondary)', fontWeight: 700, fontSize: '14px'
               }}>
-                Next action
+                {activeGoal.nextAction || 'Next action'}
               </div>
             </div>
           </>
@@ -197,7 +207,7 @@ export default function HomeView({ user, setActivePage }) {
         transition={{ delay: 0.2 }}
         whileHover={{ y: -2, backgroundColor: 'rgba(24,24,23,0.04)' }}
         whileTap={{ scale: 0.99 }}
-        role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActivePage('today');}}} onClick={() => setActivePage('today')}
+        role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActivePage('checkin');}}} onClick={() => setActivePage('checkin')}
         style={{
           background: '#F7F1E5',
           borderRadius: 'var(--radius-card, 12px)',
