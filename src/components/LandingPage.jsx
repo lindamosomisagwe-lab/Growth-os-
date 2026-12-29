@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { submitWaitlist } from '../lib/waitlist';
-import { track } from '../lib/analytics';
 import heroImg from '../assets/hero.jpg';
 import './LandingPage.css';
+
+// The database is large, so it loads after the page is on screen.
+const waitlist = () => import('../lib/waitlist');
+const countView = () => import('../lib/analytics').then((m) => m.track('landing_view')).catch(() => {});
 
 const MOODS = ['great', 'good', 'okay', 'low', 'rough'];
 
@@ -72,6 +74,39 @@ function Wheel() {
   );
 }
 
+// Something to pass on after joining: the campaign picture.
+function Share() {
+  const [note, setNote] = useState('');
+  const share = async () => {
+    setNote('');
+    try {
+      const file = new File([await (await fetch('/same-you-still-going.jpg')).blob()], 'same-you-still-going.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text: 'New year, new you? Same you, still going. everindraft.vercel.app' });
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = file.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      setNote('Saved to your downloads.');
+    } catch (err) {
+      if (err?.name !== 'AbortError') setNote('That didn’t work here. Press and hold the picture to save it.');
+    }
+  };
+  return (
+    <div className="lp-share">
+      <img src="/same-you-still-going.jpg" alt="New year, new you, crossed out. Same you, still going, written underneath." width="1080" height="1920" loading="lazy" />
+      <div>
+        <p>Know someone who could do without a new them this year?</p>
+        <button type="button" className="lp-button" onClick={share}>Share the picture</button>
+        <p className="lp-note" role="status">{note}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const [email, setEmail] = useState('');
   const [betaInterest, setBetaInterest] = useState(false);
@@ -80,9 +115,10 @@ export default function LandingPage() {
   const [error, setError] = useState('');
   const [honeypot, setHoneypot] = useState('');
   useEffect(() => {
-    track('landing_view');
+    const timer = setTimeout(countView, 2500);
     // Links such as /#first-draft arrive before the page is drawn.
     if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    return () => clearTimeout(timer);
   }, []);
 
   const joinWaitlist = async (event) => {
@@ -97,6 +133,7 @@ export default function LandingPage() {
     setStatus('sending');
     setError('');
     try {
+      const { submitWaitlist } = await waitlist();
       await submitWaitlist({ email: cleanEmail, betaInterest, marketingConsent });
       setStatus('done');
       setEmail('');
@@ -138,7 +175,10 @@ export default function LandingPage() {
       <div className="lp-band">
         <div className="lp-wrap lp-band-inner">
           <p>A place to notice how life is going, try something small, and change your mind on the page.</p>
-          <a href="#first-draft" className="lp-button">Join the First Draft</a>
+          <div className="lp-band-join">
+            <a href="#first-draft" className="lp-button">Join the First Draft</a>
+            <p className="lp-band-note">A private beta, by invite. Join the list and we’ll write when there’s a place.</p>
+          </div>
         </div>
       </div>
 
@@ -184,12 +224,13 @@ export default function LandingPage() {
           <div className="lp-wrap lp-join-inner">
             <div>
               <h2 id="waitlist-heading">Start before you’re ready.</h2>
-              <p>Join the waitlist for launch news and early access. The first private beta will be small, free and invite only, starting with students figuring out independence.</p>
+              <p>Join the waitlist for launch news and early access. The first private beta will be small, free and invite only. We’re starting with students figuring out independence, and everyone on the list will hear when it opens up.</p>
             </div>
             {status === 'done' ? (
               <div className="lp-done" role="status">
                 <h3>You’re on the list.</h3>
                 <p>Thank you for your curiosity. We’ll write when the First Draft opens.</p>
+                <Share />
               </div>
             ) : (
             <form className="lp-form" onSubmit={joinWaitlist} noValidate>

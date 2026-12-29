@@ -37,20 +37,24 @@ service cloud.firestore {
           || resource.data.betaAccess == true));
       allow delete: if isOwner(userId);
     }
-    match /users/{userId}/{document=**} {
+    // One level down only. A {document=**} wildcard here would also match
+    // the account record above and undo its invite check.
+    match /users/{userId}/{section}/{docId} {
       allow read, write: if isOwner(userId);
     }
 
     match /goals/{docId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if isOwner(resource.data.userId);
+      allow update: if isOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(resource.data.userId);
     }
 
     match /mood_logs/{docId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if isOwner(resource.data.userId);
+      allow update: if isOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(resource.data.userId);
     }
 
     match /wheel_scores/{docId} {
@@ -63,7 +67,8 @@ service cloud.firestore {
     match /vault_letters/{docId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if isOwner(resource.data.userId);
+      allow update: if isOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(resource.data.userId);
     }
 
     match /user_progress/{userId} {
@@ -102,13 +107,15 @@ service cloud.firestore {
     match /subgoals/{docId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if isOwner(resource.data.userId);
+      allow update: if isOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(resource.data.userId);
     }
 
     match /tasks/{docId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if isOwner(resource.data.userId);
+      allow update: if isOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(resource.data.userId);
     }
 
     // First Draft waitlist. Anyone may join or update their own consent

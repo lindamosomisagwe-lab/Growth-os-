@@ -7,7 +7,8 @@ export const AREAS = WHEEL_DIMENSIONS.map(({ key, label }) => ({
 // Goals have been saved with keys and with labels over time.
 export function areaLabel(value) {
   if (!value) return '';
-  const key = String(value).toLowerCase().replace(/ & /g, '_').replace(/ /g, '_');
+  let key = String(value).toLowerCase().replace(/ & /g, '_').replace(/ /g, '_');
+  if (key === 'personal_growth') key = 'personal_development'; // the old default
   return AREAS.find((area) => area.key === key)?.label || String(value);
 }
 export const areaKey = (value) => AREAS.find((area) => area.label === areaLabel(value))?.key || '';

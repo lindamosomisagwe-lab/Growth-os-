@@ -73,6 +73,12 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp .lp-button:hover, .lp-submit:hover { background: var(--burgundy); color: var(--cream); }
 .lp-submit:disabled { opacity: .7; cursor: default; }
 
+.lp-band-join { flex: none; display: grid; justify-items: start; gap: 12px; max-width: 300px; }
+.lp-band .lp-band-note { font: 400 16px/1.4 var(--sans); }
+.lp-share { display: grid; grid-template-columns: 150px 1fr; gap: 24px; align-items: center; margin-top: 28px; }
+.lp-share img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 8px 20px rgba(20, 4, 9, .4); }
+.lp-share .lp-button { margin-top: 16px; }
+
 /* What you do here */
 .lp-how { padding-top: 104px; padding-bottom: 20px; scroll-margin-top: 0; }
 .lp h2 { font-size: clamp(42px, 5.3vw, 72px); line-height: 1.1; letter-spacing: -.03em; }
@@ -150,6 +156,9 @@ html:has(.lp) { scroll-behavior: smooth; }
   .lp-new { font-size: 1.18em; margin-top: .05em; }
   .lp-band-inner { flex-direction: column; align-items: stretch; gap: 22px; padding-top: 26px; padding-bottom: 30px; }
   .lp-band p { max-width: none; font-size: 23px; }
+  .lp-band-join { max-width: none; justify-items: stretch; }
+  .lp-share { grid-template-columns: 110px 1fr; gap: 18px; }
+  .lp-share .lp-button { padding: 0 20px; }
   .lp-how { padding-top: 60px; }
   .lp-row, .lp-join-inner { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 40px; padding-bottom: 44px; }
   .lp-row-wheel > div { order: 0; }

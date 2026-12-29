@@ -1,5 +1,6 @@
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase-config';
+import { within } from './save';
 import { isFounderEmail, normaliseInviteCode } from './beta';
 
 // Beta invite codes live in Firestore `beta_invites`, one document per
@@ -8,12 +9,12 @@ import { isFounderEmail, normaliseInviteCode } from './beta';
 // list, create or revoke, and a signed-in invitee to mark their own
 // code accepted exactly once.
 
-export async function checkInvite(code) {
+export async function checkInvite(code, uid) {
   const clean = normaliseInviteCode(code);
   if (!clean) return { ok: false, reason: 'missing' };
   let snap;
   try {
-    snap = await getDoc(doc(db, 'beta_invites', clean));
+    snap = await within(getDoc(doc(db, 'beta_invites', clean)));
   } catch (err) {
     if (err?.code === 'permission-denied') return { ok: false, reason: 'not_switched_on' };
     return { ok: false, reason: 'unavailable' };
@@ -21,6 +22,8 @@ export async function checkInvite(code) {
   if (!snap.exists()) return { ok: false, reason: 'invalid' };
   const data = snap.data();
   if (data.revoked || data.status === 'revoked') return { ok: false, reason: 'revoked' };
+  // Used by this same person: an earlier try stopped halfway, so finish it.
+  if (data.status === 'accepted' && uid && data.acceptedBy === uid) return { ok: true, code: clean, mine: true };
   if (data.status === 'accepted') return { ok: false, reason: 'used' };
   if (data.status !== 'pending') return { ok: false, reason: 'invalid' };
   return { ok: true, code: clean, email: data.email || '' };
@@ -37,18 +40,19 @@ export const INVITE_MESSAGES = {
 
 // After account creation: mark the code accepted and flag the account
 // as a beta participant. Founder accounts never need a code.
-export async function redeemInvite(code, user) {
+export async function redeemInvite(code, user, { mine = false } = {}) {
   const clean = normaliseInviteCode(code);
-  await updateDoc(doc(db, 'beta_invites', clean), {
+  if (!mine) await within(updateDoc(doc(db, 'beta_invites', clean), {
     status: 'accepted',
     acceptedBy: user.uid,
     acceptedAt: serverTimestamp(),
-  });
-  await setDoc(doc(db, 'users', user.uid), {
+  }));
+  await within(setDoc(doc(db, 'users', user.uid), {
     email: user.email || '',
     betaAccess: true,
     inviteCode: clean,
-  }, { merge: true });
+    ageAndTermsConfirmedAt: serverTimestamp(),
+  }, { merge: true }));
 }
 
 export function bypassesInvite(user) {

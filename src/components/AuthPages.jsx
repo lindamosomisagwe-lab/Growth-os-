@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   GoogleAuthProvider, createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut,
 } from 'firebase/auth';
@@ -25,6 +25,7 @@ const QUIET = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 const say = (err) => (QUIET.includes(err?.code) ? '' : MESSAGES[err?.code] || 'Something went wrong. Please try again.');
 
 export function AuthPage({ title, children, foot }) {
+  useEffect(() => { document.title = `${title} · Ever in Draft`; }, [title]);
   return (
     <div className="auth">
       <Link to="/" className="wordmark">Ever in Draft</Link>
@@ -37,7 +38,13 @@ export function AuthPage({ title, children, foot }) {
   );
 }
 
+// Google refuses to sign people in inside other apps' built-in browsers.
+const INSIDE_APP = /Instagram|FBAN|FBAV|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Snapchat/i.test(navigator.userAgent);
+
 function GoogleButton({ onClick, disabled }) {
+  if (INSIDE_APP) {
+    return <p className="soft small">To use Google, open this page in your phone’s own browser. Look for “Open in browser” in the menu at the top.</p>;
+  }
   return (
     <button type="button" className="btn ghost wide google" onClick={onClick} disabled={disabled}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -96,8 +103,18 @@ export function LoginPage() {
   );
 }
 
+function AgeAndTerms({ checked, onChange }) {
+  return (
+    <label className="tick">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>I meet the <Link to="/terms" target="_blank">minimum age for my country</Link>, and I agree to the <Link to="/terms" target="_blank">terms</Link> and <Link to="/privacy" target="_blank">privacy notice</Link></span>
+    </label>
+  );
+}
+
 export function SignupPage() {
-  const [code, setCode] = useState('');
+  const [params] = useSearchParams();
+  const [code, setCode] = useState(params.get('code') || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [oldEnough, setOldEnough] = useState(false);
@@ -111,15 +128,15 @@ export function SignupPage() {
     const snap = await getDoc(doc(db, 'users', user.uid));
     const known = snap.exists() ? snap.data() : {};
     if (known.betaAccess === true || known.onboardingComplete === true) return '';
-    const result = await checkInvite(code);
+    const result = await checkInvite(code, user.uid);
     if (!result.ok) return INVITE_MESSAGES[result.reason] || INVITE_MESSAGES.invalid;
-    await redeemInvite(result.code, user);
+    await redeemInvite(result.code, user, result);
     if (isNew) track('account_created', { via: 'signup' });
     return '';
   };
 
   const join = async (signIn) => {
-    if (!oldEnough) { setProblem('Please tick the age box first.'); return; }
+    if (!oldEnough) { setProblem('Please tick the box about age and terms first.'); return; }
     setBusy(true);
     setProblem('');
     if (code.trim()) {
@@ -152,35 +169,36 @@ export function SignupPage() {
         <Field label="Invite code" placeholder="EID-XXXX-XXXX" autoComplete="off" autoCapitalize="characters" className="code" value={code} onChange={(e) => setCode(e.target.value)} />
         <Field label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Password isNew value={password} onChange={setPassword} />
-        <label className="tick"><input type="checkbox" checked={oldEnough} onChange={(e) => setOldEnough(e.target.checked)} /><span>I meet the minimum age requirement for my country</span></label>
+        <AgeAndTerms checked={oldEnough} onChange={setOldEnough} />
         <Problem>{problem}</Problem>
         <button type="submit" className="btn wide" disabled={busy}>{busy ? 'One moment…' : 'Create my account'}</button>
       </form>
       <p className="or">or</p>
       <GoogleButton disabled={busy} onClick={() => join(withGoogle)} />
-      <p className="soft small">By joining you agree to the <Link to="/terms">terms</Link> and <Link to="/privacy">privacy notice</Link>.</p>
     </AuthPage>
   );
 }
 
 // For someone who is signed in but hasn't used an invite yet.
 export function InviteGate({ user, message, onAccess }) {
+  const [agreed, setAgreed] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(message || '');
   const submit = async (event) => {
     event.preventDefault();
+    if (!agreed) { setProblem('Please tick the box about age and terms first.'); return; }
     setBusy(true);
     setProblem('');
-    const result = await checkInvite(code);
+    const result = await checkInvite(code, user.uid);
     if (!result.ok) { setProblem(INVITE_MESSAGES[result.reason] || INVITE_MESSAGES.invalid); setBusy(false); return; }
     try {
-      await redeemInvite(result.code, user);
+      await redeemInvite(result.code, user, result);
       track('account_created', { via: 'invite_gate' });
       onAccess();
     } catch (err) {
       console.error('Invite redemption failed:', err);
-      setProblem('That code couldn’t be used. Please try again.');
+      setProblem('That didn’t go through. Your code is still good, so please try again.');
       setBusy(false);
     }
   };
@@ -189,6 +207,7 @@ export function InviteGate({ user, message, onAccess }) {
       <p className="lead">Enter your invite code to come in. If you don’t have one yet, sign out and join the waitlist on the homepage.</p>
       <form onSubmit={submit}>
         <Field label="Invite code" placeholder="EID-XXXX-XXXX" autoComplete="off" autoCapitalize="characters" className="code" value={code} onChange={(e) => setCode(e.target.value)} />
+        <AgeAndTerms checked={agreed} onChange={setAgreed} />
         <Problem>{problem}</Problem>
         <button type="submit" className="btn wide" disabled={busy}>{busy ? 'Checking…' : 'Come in'}</button>
       </form>

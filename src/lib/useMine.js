@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocsFromServer, query, where } from 'firebase/firestore';
 import { db } from '../firebase-config';
+import { within } from './save';
 
+// Asks the server itself. A normal read succeeds with nothing in it when
+// there is no connection, which would look as if everything was deleted.
 async function fetchMine(name, uid) {
-  const snap = await getDocs(query(collection(db, name), where('userId', '==', uid)));
+  const snap = await within(getDocsFromServer(query(collection(db, name), where('userId', '==', uid))));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 

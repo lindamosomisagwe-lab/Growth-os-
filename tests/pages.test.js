@@ -45,5 +45,37 @@ test('life areas read old labels and keys the same way', () => {
   assert.equal(areaLabel('career_finances'), 'Career & finances');
   assert.equal(areaLabel('Career & Finances'), 'Career & finances');
   assert.equal(areaKey('Mental Health'), 'mental_health');
-  assert.equal(areaLabel('Personal Growth'), 'Personal Growth');
+  assert.equal(areaKey('Personal Growth'), 'personal_development');
+  assert.equal(areaLabel('Something else'), 'Something else');
+});
+
+test('letters open on the chosen day wherever you are', async () => {
+  const { letterState } = await import('../src/lib/letters.js');
+  assert.equal(letterState({ revealDateKey: '2027-06-01', status: 'sealed' }, '2027-05-31').wait, 1);
+  assert.equal(letterState({ revealDateKey: '2027-06-01', status: 'sealed' }, '2027-06-01').state, 'ready');
+  assert.equal(letterState({ revealDateKey: '2027-06-01', status: 'opened' }, '2027-06-02').state, 'opened');
+});
+
+test('page analytics keep campaign tags and nothing personal', async () => {
+  const { cleanUrl } = await import('../src/lib/tracking.js');
+  assert.equal(cleanUrl('https://everindraft.vercel.app/library?area=mental_health'), 'https://everindraft.vercel.app/library');
+  assert.equal(cleanUrl('https://everindraft.vercel.app/signup?code=EID-ABCD-2345&utm_source=ig'), 'https://everindraft.vercel.app/signup?utm_source=ig');
+});
+
+test('saves give up after a while instead of waiting forever', async () => {
+  const { within } = await import('../src/lib/save.js');
+  await assert.rejects(within(new Promise(() => {}), 20));
+  assert.equal(await within(Promise.resolve('ok'), 20), 'ok');
+});
+
+test('every library item is complete and used once', async () => {
+  const { RESOURCES } = await import('../src/data/resources.js');
+  const { AREAS } = await import('../src/lib/areas.js');
+  assert.equal(new Set(RESOURCES.map((r) => r.id)).size, RESOURCES.length);
+  assert.equal(new Set(RESOURCES.map((r) => r.ref)).size, RESOURCES.length);
+  for (const r of RESOURCES) {
+    assert.ok(r.title && r.author && r.description && AREAS.some((a) => a.key === r.dimension), r.id);
+    assert.match(r.ref, { book: /^97[89]\d{10}$/, article: /^https:\/\// }[r.type] || /^[\w-]{11}$/, r.id);
+  }
+  for (const { key } of AREAS) assert.equal(RESOURCES.filter((r) => r.dimension === key && r.start).length, 1, key);
 });

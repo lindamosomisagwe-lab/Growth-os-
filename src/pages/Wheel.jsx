@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../firebase-config';
 import useMine from '../lib/useMine';
+import useDraft from '../lib/useDraft';
+import { newId, within } from '../lib/save';
+import { getWellnessConsent, setWellnessConsent } from '../lib/consent';
 import { AREAS } from '../lib/areas';
 import { fullDate, timeOf, toDate } from '../lib/dates';
 import { emptyRatings, lowestRatedDimension, normalizeRatings, ratedCount, wheelAverage } from '../lib/wheel';
 import { track } from '../lib/analytics';
-import { Field, LoadError, Loading, Paper, Problem } from '../components/ui';
+import { Field, LoadError, Loading, Paper, Problem, WellnessAsk } from '../components/ui';
 
 const NAMES = ['wheel_scores'];
 const R = 104;
@@ -99,7 +102,9 @@ export default function Wheel({ user }) {
   const drafts = useMemo(() => (data.wheel_scores || [])
     .map((d) => ({ ...d, ratings: normalizeRatings(d.ratings || d.scores || {}), when: toDate(d.createdAt || d.snapshotDate) || new Date() }))
     .sort((a, b) => timeOf(b.when) - timeOf(a.when)), [data.wheel_scores]);
-  const [draft, setDraft] = useState(null);
+  const [draft, setDraft, clearDraft] = useDraft(`${user.uid}_wheel`, null);
+  const [asking, setAsking] = useState(false);
+  const id = useRef(newId());
   const [picked, setPicked] = useState(AREAS[0].key);
   const [againstId, setAgainstId] = useState('');
   const [busy, setBusy] = useState(false);
@@ -123,19 +128,29 @@ export default function Wheel({ user }) {
   const moved = against ? AREAS.filter(({ key }) => ratings[key] != null && against.ratings[key] != null && ratings[key] !== against.ratings[key]) : [];
   const lowest = !draft && lowestRatedDimension(base);
 
+  // Scores say something about health, so the first save asks permission.
   const save = async () => {
     setBusy(true);
     setProblem('');
     try {
+      if (!(await getWellnessConsent(user.uid))) { setAsking(true); setBusy(false); return; }
       const record = { userId: user.uid, ratings, notes, average: wheelAverage(ratings), ratedCount: count };
-      const ref = await addDoc(collection(db, 'wheel_scores'), { ...record, createdAt: serverTimestamp() });
+      const ref = doc(db, 'wheel_scores', id.current);
+      try {
+        await within(setDoc(ref, { ...record, createdAt: serverTimestamp() }));
+      } catch (err) {
+        // Saved drafts can't be changed, so a refusal can mean that an
+        // earlier slow try got there after all.
+        if (err?.code !== 'permission-denied' || !(await within(getDoc(ref))).exists()) throw err;
+      }
       track('wheel_completed', { rated: count });
-      change('wheel_scores', (list) => [...list, { id: ref.id, ...record, createdAt: new Date() }]);
-      setDraft(null);
+      change('wheel_scores', (list) => [...list, { id: id.current, ...record, createdAt: new Date() }]);
+      id.current = newId();
+      clearDraft(null);
       setAgainstId('');
       setSaved(true);
     } catch {
-      setProblem('This draft didn’t save. Your numbers are still here, so please try again.');
+      setProblem('This draft isn’t saved yet. Your numbers are still here, so check your connection and try again.');
     } finally {
       setBusy(false);
     }
@@ -164,6 +179,13 @@ export default function Wheel({ user }) {
           <Paper>{noteFor(now, was)}</Paper>
           <Field key={picked} label="What’s behind the number" hint="Optional" as="textarea" rows={2} value={notes[picked] || ''}
             onChange={(e) => set({ notes: { ...notes, [picked]: e.target.value } })} />
+          {asking && (
+            <WellnessAsk
+              declineLabel="No, don’t save it"
+              onAllow={async () => { await setWellnessConsent(user.uid, true); setAsking(false); save(); }}
+              onDecline={() => setAsking(false)}
+            />
+          )}
           <Problem>{problem}</Problem>
           <button type="button" className="btn wide" disabled={busy || !draft || count === 0} onClick={save}>{busy ? 'Saving…' : 'Save this draft'}</button>
           <p className="saved" role="status">{saved && 'Saved. Your earlier drafts are kept below.'}</p>

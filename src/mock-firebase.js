@@ -319,6 +319,8 @@ export const getDocs = async (queryRef) => {
   };
 };
 
+export const getDocsFromServer = (...args) => getDocs(...args);
+
 export const query = (colRef, ...constraints) => {
   const q = { colName: colRef.colName, filters: [], orderBys: [] };
   for (const c of constraints) {

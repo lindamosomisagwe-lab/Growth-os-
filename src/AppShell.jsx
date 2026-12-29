@@ -59,7 +59,7 @@ export default function AppShell({ user, profile, onProfile }) {
           <Route path="/today" element={<Home {...page} />} />
           <Route path="/check-in" element={<CheckIn {...page} />} />
           <Route path="/discover" element={<Wheel {...page} />} />
-          <Route path="/library" element={<Library />} />
+          <Route path="/library" element={<Library {...page} />} />
           <Route path="/goals" element={<Goals {...page} />} />
           <Route path="/archive" element={<Archive {...page} />} />
           <Route path="/you" element={<You {...page} />} />

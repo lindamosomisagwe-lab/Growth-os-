@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
-// Receipt-printer pop-up shown after a letter is sealed in the Vault.
+// Receipt-printer pop-up shown after a letter is sealed.
 // Adapted natively (plain React + CSS in index.css) from the 21st.dev
 // ReceiptPrinter concept Linda shared. No new dependencies.
 export default function SealReceipt({ receipt, onClose }) {
-  const reduce = useReducedMotion();
+  const device = useReducedMotion();
+  const reduce = device || document.documentElement.dataset.reducedMotion === 'true';
+  const dialog = useRef(null);
   const [phase, setPhase] = useState('printing'); // printing | printed | torn
   const [dragY, setDragY] = useState(0);
   const drag = useRef(null);
@@ -19,11 +21,12 @@ export default function SealReceipt({ receipt, onClose }) {
     return () => clearTimeout(t);
   }, [receipt, reduce]);
 
+  // The browser's own dialog keeps the keyboard inside and handles Escape.
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    const el = dialog.current;
+    if (!el.open) el.showModal();
+    return () => el.close();
+  }, []);
 
   if (!receipt) return null;
   const fmt = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -52,14 +55,12 @@ export default function SealReceipt({ receipt, onClose }) {
     ['Letter', receipt.title || 'Untitled'],
     ['Sealed', fmt(receipt.sealedDate)],
     ['Opens', fmt(receipt.openDate)],
-    ['In the vault', days === 1 ? '1 day' : `${days} days`],
-    ['Status', 'SEALED'],
+    ['Waits', days === 1 ? '1 day' : `${days} days`],
   ];
 
   return (
-    <AnimatePresence>
-      <motion.div className="eid-receipt-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        role="dialog" aria-modal="true" aria-label="Letter sealed receipt">
+      <motion.dialog ref={dialog} className="eid-receipt-overlay" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+        aria-label="Your letter is sealed" onCancel={(e) => { e.preventDefault(); onClose(); }}>
         <div className="eid-receipt-backdrop" onClick={onClose} />
         <motion.div className="eid-receipt-wrap"
           initial={reduce ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
@@ -67,7 +68,7 @@ export default function SealReceipt({ receipt, onClose }) {
           <div className={`eid-printer ${phase === 'printing' ? 'is-printing' : ''}`}>
             <div className="eid-printer-screen">
               <div>
-                <p className="eid-printer-label">Time Vault</p>
+                <p className="eid-printer-label">Your letter</p>
                 <p className="eid-printer-total">{phase === 'printing' ? 'Sealing…' : 'Sealed'}</p>
               </div>
               <p className="eid-printer-status" role="status">
@@ -108,7 +109,6 @@ export default function SealReceipt({ receipt, onClose }) {
           </div>
           <button type="button" className="eid-receipt-close" onClick={onClose}>Close</button>
         </motion.div>
-      </motion.div>
-    </AnimatePresence>
+      </motion.dialog>
   );
 }

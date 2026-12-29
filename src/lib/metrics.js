@@ -101,7 +101,8 @@ export function retentionAt(events, days, now = new Date()) {
 }
 
 export function waitlistCsv(waitlist) {
-  const escape = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+  // A leading = + - or @ would run as a formula in a spreadsheet.
+  const escape = (value) => `"${String(value ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
   const header = [
     'email', 'status', 'beta_interest', 'marketing_consent',
     'utm_source', 'utm_medium', 'utm_campaign', 'referrer', 'registered_at',

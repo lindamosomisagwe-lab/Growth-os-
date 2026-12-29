@@ -1,5 +1,5 @@
 import {
-  collection, doc, getDoc, getDocs, query, where, writeBatch,
+  collection, doc, getDoc, getDocsFromServer, query, where, writeBatch,
 } from 'firebase/firestore';
 import { db } from '../firebase-config';
 
@@ -11,7 +11,7 @@ export const PERSONAL_COLLECTIONS = [
 const USER_SUBCOLLECTIONS = ['preferences', 'onboarding'];
 const BATCH_SIZE = 400;
 
-const ownedBy = (name, uid) => getDocs(query(collection(db, name), where('userId', '==', uid)));
+const ownedBy = (name, uid) => getDocsFromServer(query(collection(db, name), where('userId', '==', uid)));
 
 // Usage events hold no personal writing. Reading them needs the newest
 // database rules, so a refusal here must never block an export or a
@@ -34,7 +34,7 @@ async function readAccount(uid) {
   }
   const sub = {};
   for (const name of USER_SUBCOLLECTIONS) {
-    sub[name] = (await getDocs(collection(db, 'users', uid, name))).docs;
+    sub[name] = (await getDocsFromServer(collection(db, 'users', uid, name))).docs;
   }
   const progress = await getDoc(doc(db, 'user_progress', uid));
   const profile = await getDoc(doc(db, 'users', uid));

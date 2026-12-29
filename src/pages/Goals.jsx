@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { addDoc, collection, deleteDoc, doc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
+import { deleteDoc, doc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase-config';
 import useMine from '../lib/useMine';
+import useDraft from '../lib/useDraft';
+import { newId, within } from '../lib/save';
 import { AREAS, areaKey, areaLabel } from '../lib/areas';
 import { fullDate, toDate } from '../lib/dates';
 import { goalState, joinSteps, nextStep, stepSummary } from '../lib/goals';
@@ -10,12 +12,16 @@ import { track } from '../lib/analytics';
 import { Field, LoadError, Loading, Paper, Problem, Revised, Sheet } from '../components/ui';
 
 const NAMES = ['goals', 'subgoals'];
-const FAILED = 'That didn’t save. Check your connection and try again.';
+const FAILED = 'That isn’t saved yet. Check your connection and try again.';
 
-function GoalForm({ goal, onSave, onClose }) {
-  const [title, setTitle] = useState(goal?.title || '');
-  const [area, setArea] = useState(areaKey(goal?.lifeArea));
-  const [why, setWhy] = useState(goal?.description || '');
+function GoalForm({ uid, goal, onSave, onClose }) {
+  const start = { title: goal?.title || '', area: areaKey(goal?.lifeArea), why: goal?.description || '' };
+  const [form, setForm, clearForm] = useDraft(`${uid}_goal_${goal?.id || 'new'}`, start);
+  const { title, area, why } = form;
+  const setTitle = (value) => setForm({ ...form, title: value });
+  const setArea = (value) => setForm({ ...form, area: value });
+  const setWhy = (value) => setForm({ ...form, why: value });
+  const id = useRef(newId());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const submit = async (event) => {
@@ -23,14 +29,17 @@ function GoalForm({ goal, onSave, onClose }) {
     if (!title.trim()) { setProblem('Give your goal a few words first.'); return; }
     setBusy(true);
     try {
-      await onSave({ title: title.trim(), lifeArea: area, description: why.trim() });
+      // An area this version doesn't know is left as it was.
+      const lifeArea = area || (start.area ? '' : goal?.lifeArea || '');
+      await onSave({ title: title.trim(), lifeArea, description: why.trim() }, id.current);
+      clearForm(start);
     } catch {
       setProblem(FAILED);
       setBusy(false);
     }
   };
   return (
-    <Sheet title={goal ? 'Revise this goal' : 'A new goal'} onClose={onClose}>
+    <Sheet title={goal ? 'Revise this goal' : 'A new goal'} onClose={onClose} unsaved={JSON.stringify(form) !== JSON.stringify(start) ? 'This isn’t saved yet. We’ll keep your words here while this tab is open.' : ''}>
       <form onSubmit={submit}>
         <Field label="What do you want to try?" hint={goal ? 'Your old words stay crossed out beside the new ones.' : undefined} placeholder="Run 5K without stopping" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
         <fieldset className="field">
@@ -54,7 +63,7 @@ function LetGo({ goal, onSave, onClose }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   return (
-    <Sheet title="Let this one go" onClose={onClose}>
+    <Sheet title="Let this one go" onClose={onClose} unsaved={note.trim() ? 'Your note isn’t saved yet.' : ''}>
       <form onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -101,14 +110,19 @@ function Step({ step, next, onToggle, onRename, onDelete }) {
 function AddStep({ onAdd }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const id = useRef(newId());
   if (!open) return <button type="button" className="link" onClick={() => setOpen(true)}>Add a step</button>;
   return (
     <form className="inline-form" onSubmit={async (e) => {
       e.preventDefault();
-      if (text.trim() && await onAdd(text.trim())) setText('');
+      if (!text.trim() || busy) return;
+      setBusy(true);
+      if (await onAdd(text.trim(), id.current)) { setText(''); id.current = newId(); }
+      setBusy(false);
     }}>
       <input aria-label="New step" autoFocus placeholder="One small step" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} />
-      <button type="submit" className="link">Add</button>
+      <button type="submit" className="link" disabled={busy}>{busy ? 'Adding…' : 'Add'}</button>
       <button type="button" className="link" onClick={() => setOpen(false)}>Done</button>
     </form>
   );
@@ -140,46 +154,52 @@ export default function Goals({ user }) {
     }
   };
   const editGoal = async (goal, changes) => {
-    await updateDoc(doc(db, 'goals', goal.id), { ...changes, updatedAt: serverTimestamp() });
-    change('goals', (list) => list.map((g) => (g.id === goal.id ? { ...g, ...changes } : g)));
+    await within(updateDoc(doc(db, 'goals', goal.id), { ...changes, updatedAt: serverTimestamp() }));
+    change('goals', (list) => list.map((g) => (g.id === goal.id ? { ...g, ...changes, updatedAt: new Date() } : g)));
   };
-  const addGoal = async (fields) => {
+  const addGoal = async (fields, id) => {
     const goal = { userId: user.uid, ...fields, status: 'active', progressPercent: 0, tier: 1 };
-    const ref = await addDoc(collection(db, 'goals'), { ...goal, createdAt: serverTimestamp() });
+    await within(setDoc(doc(db, 'goals', id), { ...goal, createdAt: serverTimestamp() }));
     track('goal_created');
-    change('goals', (list) => [{ id: ref.id, ...goal, createdAt: new Date() }, ...list]);
-    close();
+    change('goals', (list) => [{ id, ...goal, createdAt: new Date() }, ...list]);
+    setTimeout(close, 0);
   };
   const revise = async (goal, fields) => {
     const changes = { ...fields };
     if (fields.title !== goal.title) changes.previousTitle = goal.title;
     await editGoal(goal, changes);
-    close();
+    setTimeout(close, 0);
   };
   const move = (goal, state, extra = {}) => editGoal(goal, { status: state, closedAt: state === 'active' ? null : new Date().toISOString(), ...extra });
   const remove = (goal) => attempt(goal, async () => {
     const batch = writeBatch(db);
     goal.steps.forEach((step) => batch.delete(doc(db, 'subgoals', step.id)));
     batch.delete(doc(db, 'goals', goal.id));
-    await batch.commit();
+    await within(batch.commit());
     change('goals', (list) => list.filter((g) => g.id !== goal.id));
     change('subgoals', (list) => list.filter((s) => s.goalId !== goal.id));
     setSheet(null);
   });
 
   const editStep = (goal, step, changes) => attempt(goal, async () => {
-    await updateDoc(doc(db, 'subgoals', step.id), changes);
-    change('subgoals', (list) => list.map((s) => (s.id === step.id ? { ...s, ...changes } : s)));
+    const show = (values) => change('subgoals', (list) => list.map((s) => (s.id === step.id ? { ...s, ...values } : s)));
+    show(changes);
+    try {
+      await within(updateDoc(doc(db, 'subgoals', step.id), changes));
+    } catch (err) {
+      show({ title: step.title, completed: step.completed });
+      throw err;
+    }
     if ('completed' in changes) track('goal_progress_updated', { completed: changes.completed });
   });
   const deleteStep = (goal, step) => attempt(goal, async () => {
-    await deleteDoc(doc(db, 'subgoals', step.id));
+    await within(deleteDoc(doc(db, 'subgoals', step.id)));
     change('subgoals', (list) => list.filter((s) => s.id !== step.id));
   });
-  const addStep = (goal, title) => attempt(goal, async () => {
+  const addStep = (goal, title, id) => attempt(goal, async () => {
     const step = { userId: user.uid, goalId: goal.id, title, completed: false };
-    const ref = await addDoc(collection(db, 'subgoals'), { ...step, createdAt: serverTimestamp() });
-    change('subgoals', (list) => [...list, { id: ref.id, ...step, createdAt: new Date() }]);
+    await within(setDoc(doc(db, 'subgoals', id), { ...step, createdAt: serverTimestamp() }));
+    change('subgoals', (list) => [...list.filter((s) => s.id !== id), { id, ...step, createdAt: new Date() }]);
   });
 
   const past = (goal, note) => (
@@ -228,7 +248,7 @@ export default function Goals({ user }) {
             {allDone && <Paper>that’s every step. finished, or one more?</Paper>}
             <Problem>{problem[goal.id]}</Problem>
             <div className="card-actions">
-              <AddStep onAdd={(title) => addStep(goal, title)} />
+              <AddStep onAdd={(title, id) => addStep(goal, title, id)} />
               <button type="button" className="link" onClick={() => setSheet({ type: 'revise', goal })}>Revise</button>
               <button type="button" className="link" onClick={() => setSheet({ type: 'let-go', goal })}>Let it go</button>
               <button type="button" className="link push" onClick={() => attempt(goal, () => move(goal, 'completed'))}>Finish it</button>
@@ -250,8 +270,8 @@ export default function Goals({ user }) {
         </section>
       )}
 
-      {adding && <GoalForm onSave={addGoal} onClose={close} />}
-      {sheet?.type === 'revise' && <GoalForm goal={sheet.goal} onSave={(fields) => revise(sheet.goal, fields)} onClose={close} />}
+      {adding && <GoalForm uid={user.uid} onSave={addGoal} onClose={close} />}
+      {sheet?.type === 'revise' && <GoalForm uid={user.uid} goal={sheet.goal} onSave={(fields) => revise(sheet.goal, fields)} onClose={close} />}
       {sheet?.type === 'let-go' && (
         <LetGo goal={sheet.goal} onClose={close} onSave={async (letGoNote) => { await move(sheet.goal, 'let_go', { letGoNote }); close(); }} />
       )}

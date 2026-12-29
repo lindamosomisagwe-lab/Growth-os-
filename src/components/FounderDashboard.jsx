@@ -9,6 +9,7 @@ import {
   setDoc, updateDoc,
 } from 'firebase/firestore';
 import { auth, db } from '../firebase-config';
+import { within } from '../lib/save';
 import {
   BETA_COHORT_SIZE, BETA_WEEKS, PARTICIPANT_STATUSES,
   generateInviteCode, isFounderEmail, normaliseEmail,
@@ -110,14 +111,23 @@ export default function FounderDashboard() {
 
   const maxDay = Math.max(1, ...stats.byDay.map((d) => d.count));
 
-  const changeStatus = async (entry, status) => {
-    await updateDoc(doc(db, 'waitlist', entry.id), { status, updatedAt: serverTimestamp() });
-    setWaitlist((prev) => prev.map((e) => (e.id === entry.id ? { ...e, status } : e)));
+  // Runs a change and says so if it didn't work.
+  const tryTo = async (work) => {
+    setNotice('');
+    try { await work(); } catch (err) {
+      console.error('Founder change failed:', err);
+      setNotice('That didn’t work. Check your connection, then reload this page to see where things stand.');
+    }
   };
 
-  const createInvite = async () => {
+  const changeStatus = (entry, status) => tryTo(async () => {
+    await within(updateDoc(doc(db, 'waitlist', entry.id), { status, updatedAt: serverTimestamp() }));
+    setWaitlist((prev) => prev.map((e) => (e.id === entry.id ? { ...e, status } : e)));
+  });
+
+  const createInvite = () => tryTo(async () => {
     const code = generateInviteCode();
-    await setDoc(doc(db, 'beta_invites', code), {
+    await within(setDoc(doc(db, 'beta_invites', code), {
       code,
       email: normaliseEmail(inviteEmail),
       status: 'pending',
@@ -125,16 +135,21 @@ export default function FounderDashboard() {
       acceptedBy: '',
       acceptedAt: null,
       createdAt: serverTimestamp(),
-    });
+    }));
     setInviteEmail('');
-    setNotice(`Invite created: ${code}. Send it to the participant with the signup link.`);
+    setNotice(`Invite created: ${code}. Copy its link from the list below.`);
     load();
-  };
+  });
 
-  const revokeInvite = async (invite) => {
-    await updateDoc(doc(db, 'beta_invites', invite.id), { status: 'revoked', revoked: true });
+  const revokeInvite = (invite) => tryTo(async () => {
+    await within(updateDoc(doc(db, 'beta_invites', invite.id), { status: 'revoked', revoked: true }));
     load();
-  };
+  });
+
+  const copyLink = (code) => tryTo(async () => {
+    await navigator.clipboard.writeText(`${window.location.origin}/signup?code=${code}`);
+    setNotice(`Invite link for ${code} copied. Paste it into a message.`);
+  });
 
   const exportCsv = () => {
     const blob = new Blob([waitlistCsv(waitlist)], { type: 'text/csv' });
@@ -285,8 +300,8 @@ export default function FounderDashboard() {
       <section style={card}>
         <h2 style={{ ...heading, fontSize: '20px', marginBottom: '8px' }}>Beta invitations</h2>
         <p style={{ color: muted, fontSize: '14px', marginBottom: '16px' }}>
-          Create an individual code per participant. They enter it on the
-          signup page. Revoking a code stops it being used; it does not
+          Create an individual code per participant, then send them its
+          invite link. The link fills in the code for them. Revoking a code stops it being used; it does not
           delete an account that already accepted.
         </p>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
@@ -301,6 +316,9 @@ export default function FounderDashboard() {
               {invite.status}
               {invite.acceptedAt ? ` on ${invite.acceptedAt.toLocaleDateString()}` : ''}
             </span>
+            {invite.status === 'pending' && (
+              <button onClick={() => copyLink(invite.code)} style={{ ...button, padding: '6px 12px' }}>Copy invite link</button>
+            )}
             {invite.status === 'pending' && (
               <button onClick={() => revokeInvite(invite)} style={{ ...button, background: 'transparent', color: '#70172C', padding: '4px 8px' }}>Revoke</button>
             )}
