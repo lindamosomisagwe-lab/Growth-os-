@@ -30,6 +30,19 @@ const PublicOnlyRoute = ({ user, authChecked, loadingData, onboardingComplete, c
   return children;
 };
 
+// Remembers whether someone was signed in last time, so visitors see the
+// homepage straight away while returning people don't see it flash past.
+const SIGNED_IN_KEY = 'eid_was_signed_in';
+const wasSignedIn = () => {
+  try { return localStorage.getItem(SIGNED_IN_KEY) === '1'; } catch { return false; }
+};
+const rememberSignedIn = (signedIn) => {
+  try {
+    if (signedIn) localStorage.setItem(SIGNED_IN_KEY, '1');
+    else localStorage.removeItem(SIGNED_IN_KEY);
+  } catch { /* storage unavailable */ }
+};
+
 const LoadingScreen = () => (
   <div style={{ background: 'var(--bg-app)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
     <div style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Loading...</div>
@@ -47,6 +60,7 @@ const App = () => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      rememberSignedIn(Boolean(currentUser));
       if (currentUser) {
         setUser(currentUser);
         try {
@@ -99,9 +113,11 @@ const App = () => {
     return () => unsubscribe();
   }, []);
 
-  if (!authChecked || loadingData) return <BrowserRouter><LoadingScreen /></BrowserRouter>;
-
   const path = window.location.pathname;
+  const checking = !authChecked || loadingData;
+  const showHomepageNow = checking && !user && path === '/' && !wasSignedIn();
+  if (checking && !showHomepageNow) return <BrowserRouter><LoadingScreen /></BrowserRouter>;
+
   if (user && accessPending && path !== '/founder') {
     return <BrowserRouter><LoadingScreen /></BrowserRouter>;
   }
@@ -113,7 +129,7 @@ const App = () => {
     <>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<PublicOnlyRoute user={user} authChecked={authChecked} loadingData={loadingData} onboardingComplete={onboardingComplete}><LandingPage /></PublicOnlyRoute>} />
+          <Route path="/" element={<PublicOnlyRoute user={user} authChecked={authChecked || showHomepageNow} loadingData={loadingData && !showHomepageNow} onboardingComplete={onboardingComplete}><LandingPage /></PublicOnlyRoute>} />
           <Route path="/login" element={<PublicOnlyRoute user={user} authChecked={authChecked} loadingData={loadingData} onboardingComplete={onboardingComplete}><LoginPage /></PublicOnlyRoute>} />
           <Route path="/signup" element={<PublicOnlyRoute user={user} authChecked={authChecked} loadingData={loadingData} onboardingComplete={onboardingComplete}><SignupPage /></PublicOnlyRoute>} />
           
