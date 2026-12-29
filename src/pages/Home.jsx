@@ -3,47 +3,57 @@ import { Link } from 'react-router-dom';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase-config';
 import useMine from '../lib/useMine';
-import { saveToday } from '../lib/checkin';
-import { daysBetween, entryDay, longDay, relativeDay, sortEntries, toDate } from '../lib/dates';
+import useDraft from '../lib/useDraft';
+import useToday from '../lib/useToday';
+import { within } from '../lib/save';
+import { saveDay } from '../lib/checkin';
+import { daysBetween, entryDay, keyToDate, longDay, relativeDay, sortEntries, timeOf } from '../lib/dates';
 import { goalState, joinSteps, nextStep } from '../lib/goals';
-import { localDateKey } from '../lib/progress';
+import { letterState } from '../lib/letters';
 import { track } from '../lib/analytics';
 import { Field, LoadError, Loading, Paper, Problem, Revised } from '../components/ui';
 
 const NAMES = ['daily_logs', 'goals', 'subgoals', 'vault_letters'];
+const FAILED = 'That isn’t saved yet. Check your connection and try again.';
 
 export default function Home({ user, profile }) {
   const { status, data, reload, change } = useMine(user.uid, NAMES);
-  const [line, setLine] = useState('');
+  const today = useToday();
+  const [draft, setDraft, clearDraft] = useDraft(`${user.uid}_line`, { text: '', day: '' });
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState('');
+  const [heldProblem, setHeldProblem] = useState('');
 
   if (status === 'loading') return <Loading />;
   if (status === 'error') return <LoadError onRetry={reload} />;
 
-  const today = localDateKey();
   const entries = sortEntries(data.daily_logs);
   const todays = entries.find((entry) => entryDay(entry) === today);
-  const planned = entries.find((entry) => entryDay(entry) < today && daysBetween(entryDay(entry), today) < 7);
-  const goal = joinSteps(data.goals, data.subgoals).find((g) => goalState(g) === 'active');
+  const last = entries.find((entry) => entryDay(entry) < today);
+  const planned = last?.intention && daysBetween(entryDay(last), today) < 7 ? last : null;
+  const active = joinSteps(data.goals, data.subgoals).filter((g) => goalState(g) === 'active')
+    .sort((a, b) => timeOf(b.updatedAt || b.createdAt) - timeOf(a.updatedAt || a.createdAt));
+  const goal = active[0];
   const next = goal && nextStep(goal.steps);
-  const sealed = data.vault_letters.filter((letter) => letter.status === 'sealed')
-    .map((letter) => ({ ...letter, opens: toDate(letter.revealDate) || new Date() }))
-    .sort((a, b) => a.opens - b.opens)[0];
-  const wait = sealed ? Math.ceil((sealed.opens - Date.now()) / 86400000) : null;
-  const isNew = !entries.length && !goal && !sealed;
+  const letter = data.vault_letters.filter((l) => l.status !== 'opened').map((l) => ({ ...l, ...letterState(l, today) }))
+    .sort((a, b) => a.wait - b.wait)[0];
+  const isNew = !entries.length && !goal && !letter;
 
   const keep = async (event) => {
     event.preventDefault();
-    if (!line.trim()) return;
+    if (!draft.text.trim() || saving) return;
     setSaving(true);
     setProblem('');
     try {
-      const saved = await saveToday(user.uid, entries, { win: line.trim() });
-      change('daily_logs', (list) => [saved, ...list.filter((entry) => entry.id !== saved.id)]);
-      setLine('');
+      // The day it was written, even if midnight has passed since.
+      const day = draft.day || today;
+      const entry = entries.find((e) => entryDay(e) === day);
+      const win = entry?.win && day !== today ? `${entry.win}\n${draft.text.trim()}` : draft.text.trim();
+      const saved = await saveDay(user.uid, entries, { win }, day);
+      change('daily_logs', (list) => [saved, ...list.filter((e) => e.id !== saved.id)]);
+      clearDraft({ text: '', day: '' });
     } catch {
-      setProblem('That didn’t save. Check your connection and try again.');
+      setProblem(FAILED);
     } finally {
       setSaving(false);
     }
@@ -54,17 +64,31 @@ export default function Home({ user, profile }) {
     mark(!step.completed);
     setProblem('');
     try {
-      await updateDoc(doc(db, 'subgoals', step.id), { completed: !step.completed });
+      await within(updateDoc(doc(db, 'subgoals', step.id), { completed: !step.completed }));
       track('goal_progress_updated', { completed: !step.completed });
     } catch {
       mark(step.completed);
-      setProblem('That tick didn’t save. Please try again.');
+      setProblem('That tick isn’t saved. Check your connection and try again.');
     }
   };
 
+  const answer = async (held) => {
+    const mark = (value) => change('daily_logs', (list) => list.map((e) => (e.id === planned.id ? { ...e, held: value } : e)));
+    const before = planned.held || null;
+    mark(held);
+    setHeldProblem('');
+    try {
+      await within(updateDoc(doc(db, 'daily_logs', planned.id), { held }));
+    } catch {
+      mark(before);
+      setHeldProblem(FAILED);
+    }
+  };
+  const replies = { yes: 'it held. nice', partly: 'partly counts', no: 'that’s fine. it was only a draft' };
+
   return (
     <>
-      <p className="over">{longDay(new Date())}</p>
+      <p className="over">{longDay(keyToDate(today))}</p>
       <h1>{isNew ? `Hello${profile.name ? `, ${profile.name.split(' ')[0]}` : ''}` : 'Where you left off'}</h1>
 
       {goal ? (
@@ -82,7 +106,9 @@ export default function Home({ user, profile }) {
               ))}
             </ul>
           ) : <p className="soft">No steps yet. <Link to="/goals">Add a small one</Link></p>}
-          {goal.steps.length > 5 && <p className="soft"><Link to="/goals">See all {goal.steps.length} steps</Link></p>}
+          {(goal.steps.length > 5 || active.length > 1) && (
+            <p className="soft card-foot"><Link to="/goals">{active.length > 1 ? `See your other ${active.length === 2 ? 'goal' : `${active.length - 1} goals`}` : `See all ${goal.steps.length} steps`}</Link></p>
+          )}
         </section>
       ) : (
         <section className="card">
@@ -93,7 +119,7 @@ export default function Home({ user, profile }) {
       )}
 
       <section className="block">
-        {todays?.win ? (
+        {todays?.win && !draft.text ? (
           <>
             <h2 className="label">You’re keeping</h2>
             <p className="own">{todays.win}</p>
@@ -101,22 +127,36 @@ export default function Home({ user, profile }) {
           </>
         ) : (
           <form onSubmit={keep}>
-            <Field label="What would you keep from today?" as="textarea" rows={2} placeholder="One line is enough" value={line} onChange={(e) => setLine(e.target.value)} />
-            {line.trim() && <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving…' : 'Keep it'}</button>}
+            <Field label="What would you keep from today?" as="textarea" rows={2} placeholder="One line is enough" value={draft.text}
+              onChange={(e) => setDraft({ text: e.target.value, day: draft.text ? draft.day || today : today })} />
+            {draft.text.trim() && <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving…' : 'Keep it'}</button>}
           </form>
         )}
         <Problem>{problem}</Problem>
       </section>
 
-      {planned?.intention && (
-        <Paper>{relativeDay(entryDay(planned)).toLowerCase()} you planned: “{planned.intention}”<br />did that hold?</Paper>
+      {planned && (
+        <section aria-label="What you planned">
+          <Paper>
+            {relativeDay(entryDay(planned), today).toLowerCase()} you planned: “{planned.intention}”<br />
+            {planned.held ? replies[planned.held] : 'did that hold?'}
+          </Paper>
+          {!planned.held && (
+            <div className="choices" role="group" aria-label="Did that hold?">
+              <button type="button" onClick={() => answer('yes')}>Yes</button>
+              <button type="button" onClick={() => answer('partly')}>Partly</button>
+              <button type="button" onClick={() => answer('no')}>No</button>
+            </div>
+          )}
+          <Problem>{heldProblem}</Problem>
+        </section>
       )}
 
-      {sealed && (
+      {letter && (
         <p className="block">
-          {wait > 0
-            ? `Your letter “${sealed.subject}” opens in ${wait} ${wait === 1 ? 'day' : 'days'}. `
-            : `Your letter “${sealed.subject}” is ready to open. `}
+          {letter.wait > 0
+            ? `Your letter “${letter.subject}” opens in ${letter.wait} ${letter.wait === 1 ? 'day' : 'days'}. `
+            : `Your letter “${letter.subject}” is ready to open. `}
           <Link to="/archive">Open the archive</Link>
         </p>
       )}

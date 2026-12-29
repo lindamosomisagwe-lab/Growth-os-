@@ -1,7 +1,11 @@
-import { useState } from 'react';
-import { Timestamp, addDoc, collection, deleteDoc, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { useRef, useState } from 'react';
+import { Timestamp, deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase-config';
 import useMine from '../lib/useMine';
+import useDraft from '../lib/useDraft';
+import useToday from '../lib/useToday';
+import { newId, within } from '../lib/save';
+import { letterState } from '../lib/letters';
 import { entryDay, fullDate, keyToDate, monthName, sortEntries, toDate } from '../lib/dates';
 import { moodLabel } from '../lib/areas';
 import { localDateKey } from '../lib/progress';
@@ -19,13 +23,17 @@ function monthsAhead(months) {
   return localDateKey(new Date(now.getFullYear(), now.getMonth() + months, Math.min(now.getDate(), last)));
 }
 
-function WriteLetter({ onSeal, onClose }) {
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
-  const [opens, setOpens] = useState(monthsAhead(6));
+function WriteLetter({ uid, onSeal, onClose }) {
+  const [form, setForm, clearForm] = useDraft(`${uid}_letter`, { subject: '', body: '', opens: monthsAhead(6) });
+  const { subject, body, opens } = form;
+  const setSubject = (value) => setForm({ ...form, subject: value });
+  const setBody = (value) => setForm({ ...form, body: value });
+  const setOpens = (value) => setForm({ ...form, opens: value });
+  const id = useRef(newId());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  const tomorrow = localDateKey(new Date(Date.now() + 86400000));
+  const now = new Date();
+  const tomorrow = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
   const submit = async (event) => {
     event.preventDefault();
     if (!subject.trim() || !body.trim()) { setProblem('Add who it’s for and a few words first.'); return; }
@@ -33,17 +41,18 @@ function WriteLetter({ onSeal, onClose }) {
     setBusy(true);
     setProblem('');
     try {
-      await onSeal({ subject: subject.trim(), body: body.trim(), opens });
+      await onSeal({ subject: subject.trim(), body: body.trim(), opens }, id.current);
+      clearForm({ subject: '', body: '', opens: monthsAhead(6) });
     } catch {
-      setProblem('Your letter didn’t seal. Your words are still here, so please try again.');
+      setProblem('Your letter isn’t sealed yet. Your words are still here, so check your connection and try again.');
       setBusy(false);
     }
   };
   return (
-    <Sheet title="Write a letter" onClose={() => { if (!body.trim() || window.confirm('Close without sealing? Your letter won’t be kept.')) onClose(); }}>
+    <Sheet title="Write a letter" onClose={onClose} unsaved={body.trim() || subject.trim() ? 'Your letter isn’t sealed yet. We’ll keep it here while this tab is open, but not after you close it.' : ''}>
       <form onSubmit={submit}>
         <Field label="Who it’s for" placeholder="To me, next summer" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} />
-        <Field label="Your letter" hint="You won’t see it again until it opens." as="textarea" rows={8} className="letter-field" value={body} onChange={(e) => setBody(e.target.value)} />
+        <Field label="Your letter" hint="The app keeps it closed until the day you choose." as="textarea" rows={8} className="letter-field" value={body} onChange={(e) => setBody(e.target.value)} />
         <fieldset className="field">
           <legend>When it opens</legend>
           <div className="choices">
@@ -83,6 +92,7 @@ function ReadLetter({ letter, onDelete, onClose }) {
 
 export default function Archive({ user }) {
   const { status, data, reload, change } = useMine(user.uid, NAMES);
+  const today = useToday();
   const [writing, setWriting] = useState(false);
   const [reading, setReading] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -93,9 +103,7 @@ export default function Archive({ user }) {
   if (status === 'error') return <LoadError onRetry={reload} />;
 
   const letters = data.vault_letters.map((letter) => {
-    const opens = toDate(letter.revealDate) || new Date();
-    const wait = Math.ceil((opens - Date.now()) / 86400000);
-    return { ...letter, opens, wait, state: letter.status === 'opened' ? 'opened' : wait <= 0 ? 'ready' : 'sealed' };
+    return { ...letter, ...letterState(letter, today) };
   });
   const waiting = letters.filter((l) => l.state !== 'opened').sort((a, b) => a.opens - b.opens);
   const opened = letters.filter((l) => l.state === 'opened').sort((a, b) => b.opens - a.opens);
@@ -106,20 +114,20 @@ export default function Archive({ user }) {
     months[months.length - 1].entries.push(entry);
   });
 
-  const seal = async ({ subject, body, opens }) => {
+  const seal = async ({ subject, body, opens }, id) => {
     const openDate = keyToDate(opens);
     const letter = { userId: user.uid, subject, body, status: 'sealed', revealDateKey: opens };
-    const ref = await addDoc(collection(db, 'vault_letters'), { ...letter, revealDate: Timestamp.fromDate(openDate), createdAt: serverTimestamp() });
+    await within(setDoc(doc(db, 'vault_letters', id), { ...letter, revealDate: Timestamp.fromDate(openDate), createdAt: serverTimestamp() }));
     track('vault_used', { action: 'sealed' });
-    change('vault_letters', (list) => [...list, { id: ref.id, ...letter, revealDate: openDate, createdAt: new Date() }]);
-    setWriting(false);
+    change('vault_letters', (list) => [...list, { id, ...letter, revealDate: openDate, createdAt: new Date() }]);
+    setTimeout(() => setWriting(false), 0);
     setReceipt({ title: subject, sealedDate: keyToDate(localDateKey()), openDate });
   };
   const open = async (letter) => {
     setProblem('');
     if (letter.state === 'ready') {
       try {
-        await updateDoc(doc(db, 'vault_letters', letter.id), { status: 'opened' });
+        await within(updateDoc(doc(db, 'vault_letters', letter.id), { status: 'opened' }));
         change('vault_letters', (list) => list.map((l) => (l.id === letter.id ? { ...l, status: 'opened' } : l)));
       } catch {
         setProblem('That letter didn’t open. Check your connection and try again.');
@@ -129,7 +137,7 @@ export default function Archive({ user }) {
     setReading(letter);
   };
   const remove = async (letter) => {
-    await deleteDoc(doc(db, 'vault_letters', letter.id));
+    await within(deleteDoc(doc(db, 'vault_letters', letter.id)));
     change('vault_letters', (list) => list.filter((l) => l.id !== letter.id));
     setReading(null);
   };
@@ -180,7 +188,7 @@ export default function Archive({ user }) {
       ))}
       {months.length === 0 && <p className="block soft">Your check-ins will gather here, month by month.</p>}
 
-      {writing && <WriteLetter onSeal={seal} onClose={() => setWriting(false)} />}
+      {writing && <WriteLetter uid={user.uid} onSeal={seal} onClose={() => setWriting(false)} />}
       {reading && <ReadLetter letter={reading} onDelete={remove} onClose={() => setReading(null)} />}
       {editing && <EditEntry user={user} entry={editing} onClose={() => setEditing(null)} onChange={(fn) => change('daily_logs', fn)} />}
       {receipt && <SealReceipt receipt={receipt} onClose={() => setReceipt(null)} />}

@@ -1,7 +1,8 @@
 import { addDoc, collection, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase-config';
 import { normaliseEmail, waitlistDocId } from './beta';
-import { parseAttribution } from './tracking';
+import { arrival } from './tracking';
+import { within } from './save';
 import { track } from './analytics';
 
 // First Draft waitlist submission.
@@ -19,7 +20,7 @@ import { track } from './analytics';
 // stored; confirmation is shown only after storage succeeds somewhere.
 export async function submitWaitlist({ email, betaInterest, marketingConsent }) {
   const cleanEmail = normaliseEmail(email);
-  const attribution = parseAttribution(window.location.search, document.referrer);
+  const attribution = arrival();
   const mutable = {
     betaInterest: Boolean(betaInterest),
     marketingConsent: Boolean(marketingConsent),
@@ -61,34 +62,25 @@ export async function submitWaitlist({ email, betaInterest, marketingConsent }) 
     });
   };
 
-  let firestoreOutcome = null;
-  try {
-    firestoreOutcome = await saveFirestore();
-  } catch (err) {
-    // Most likely the updated rules are not published yet. Store the
-    // original shape so the registration is never lost.
+  const saveRecord = async () => {
     try {
+      return await saveFirestore();
+    } catch (err) {
+      // Most likely the updated rules are not published yet. Store the
+      // original shape so the registration is never lost.
+      console.warn('Waitlist record refused, trying the original shape:', err?.code || err);
       await saveLegacyShape();
-      firestoreOutcome = 'legacy';
-    } catch (legacyErr) {
-      console.error('Waitlist Firestore save failed:', err, legacyErr);
+      return 'legacy';
     }
-  }
+  };
 
-  let buttondownOk = false;
-  try {
-    await subscribeButtondown();
-    buttondownOk = true;
-  } catch (err) {
-    console.error('Waitlist Buttondown subscribe failed:', err);
-  }
-
-  if (!firestoreOutcome && !buttondownOk) {
-    throw new Error('waitlist_storage_failed');
-  }
-  if (!firestoreOutcome) {
-    console.error('Waitlist stored in Buttondown only; Firestore save failed.');
-  }
+  // Both at once, each with a limit, so a slow one can't hold up the other.
+  const [record, list] = await Promise.allSettled([within(saveRecord(), 10000), within(subscribeButtondown(), 10000)]);
+  const firestoreOutcome = record.status === 'fulfilled' ? record.value : null;
+  const buttondownOk = list.status === 'fulfilled';
+  if (!firestoreOutcome) console.error('Waitlist Firestore save failed:', record.reason);
+  if (!buttondownOk) console.error('Waitlist Buttondown subscribe failed:', list.reason);
+  if (!firestoreOutcome && !buttondownOk) throw new Error('waitlist_storage_failed');
   track('waitlist_registered', {
     betaInterest: Boolean(betaInterest),
     utmSource: attribution.utmSource || 'direct',

@@ -65,3 +65,32 @@ export function parseAttribution(search = '', referrer = '') {
     referrer: referrerOrigin,
   };
 }
+
+const ARRIVAL_KEY = 'eid_arrival';
+
+// Remembers how someone first arrived, so reading another page before
+// joining doesn't lose which post they came from.
+export function rememberArrival() {
+  try {
+    if (!sessionStorage.getItem(ARRIVAL_KEY)) {
+      sessionStorage.setItem(ARRIVAL_KEY, JSON.stringify(parseAttribution(window.location.search, document.referrer)));
+    }
+  } catch { /* storage unavailable */ }
+}
+export function arrival() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(ARRIVAL_KEY));
+    if (saved) return saved;
+  } catch { /* storage unavailable */ }
+  return parseAttribution(window.location.search, document.referrer);
+}
+
+// Page addresses can say which part of life someone was looking at.
+// Only campaign tags are kept in what goes to page analytics.
+export function cleanUrl(address) {
+  const url = new URL(address);
+  const keep = new URLSearchParams([...url.searchParams].filter(([key]) => key.startsWith('utm_')));
+  url.search = keep.toString();
+  url.hash = '';
+  return url.toString();
+}

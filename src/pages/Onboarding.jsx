@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import useDraft from '../lib/useDraft';
+import { within } from '../lib/save';
 import { signOut, updateProfile } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase-config';
@@ -9,12 +11,10 @@ import { Field, Problem } from '../components/ui';
 const STEPS = 4;
 
 export default function Onboarding({ user, profile, onComplete }) {
-  const [step, setStep] = useState(1);
-  const [name, setName] = useState(profile.name);
-  const [area, setArea] = useState('');
-  const [goal, setGoal] = useState('');
-  const [plan, setPlan] = useState(['', '']);
-  const [wellness, setWellness] = useState(false);
+  const [form, setForm, clearForm] = useDraft(`${user.uid}_welcome`, { step: 1, name: profile.name, area: '', goal: '', plan: ['', ''], wellness: false });
+  const { step, name, area, goal, plan, wellness } = form;
+  const put = (key) => (value) => setForm({ ...form, [key]: value });
+  const [setStep, setName, setArea, setGoal, setPlan, setWellness] = ['step', 'name', 'area', 'goal', 'plan', 'wellness'].map(put);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const heading = useRef(null);
@@ -26,7 +26,19 @@ export default function Onboarding({ user, profile, onComplete }) {
     setBusy(true);
     setProblem('');
     try {
-      if (goal.trim()) {
+      await within(write(), 20000);
+      track('onboarding_completed');
+      clearForm(form);
+      onComplete({ name: name.trim() });
+    } catch (err) {
+      console.error('Onboarding failed to save:', err);
+      setProblem('That isn’t saved yet. Your answers are still here, so check your connection and try again.');
+      setBusy(false);
+    }
+  };
+
+  const write = async () => {
+    if (goal.trim()) {
         const goalId = `first_${user.uid}`;
         await setDoc(doc(db, 'goals', goalId), {
           userId: user.uid, title: goal.trim(), lifeArea: area, description: '', tier: 1, progressPercent: 0, status: 'active', createdAt: serverTimestamp(),
@@ -41,8 +53,8 @@ export default function Onboarding({ user, profile, onComplete }) {
         await setDoc(progressRef, { totalXp: 0, currentChapter: 1, streakDays: 0, goalsCompleted: 0, totalCheckIns: 0, lastActiveDate: null });
       }
       await setDoc(doc(db, 'consent_records', `consent_${user.uid}_${Date.now()}`), {
-        userId: user.uid, consentVersion: '1.1-optional-wellness', accountDataConsent: true, healthDataConsent: wellness, analyticsConsent: false,
-        consentTimestamp: serverTimestamp(), userAgent: navigator.userAgent,
+        userId: user.uid, consentVersion: '1.3-wellness-and-wheel', accountDataConsent: true, healthDataConsent: wellness, analyticsConsent: false,
+        consentTimestamp: serverTimestamp()
       });
       if (name.trim() !== (user.displayName || '')) await updateProfile(user, { displayName: name.trim() });
       const userRef = doc(db, 'users', user.uid);
@@ -51,13 +63,6 @@ export default function Onboarding({ user, profile, onComplete }) {
         email: user.email, name: name.trim(), displayName: name.trim(), onboardingComplete: true, wellnessConsent: wellness, primaryLifeArea: area,
         ...(known.exists() && known.data().createdAt ? {} : { createdAt: serverTimestamp() }),
       }, { merge: true });
-      track('onboarding_completed');
-      onComplete({ name: name.trim() });
-    } catch (err) {
-      console.error('Onboarding failed to save:', err);
-      setProblem('That didn’t save. Your answers are still here, so please try again.');
-      setBusy(false);
-    }
   };
 
   const next = (event) => {
@@ -93,7 +98,7 @@ export default function Onboarding({ user, profile, onComplete }) {
           )}
           {step === 4 && (
             <>
-              <p className="lead">Check-ins can keep your mood, sleep, energy, water and reflections. It’s up to you, and you can change it any time.</p>
+              <p className="lead">Ever in Draft can keep your moods, sleep, energy, water, reflections and wheel scores. It’s private, it’s up to you, and you can change it any time.</p>
               <label className="tick"><input type="checkbox" checked={wellness} onChange={(e) => setWellness(e.target.checked)} /><span>Yes, store these when I choose to add them</span></label>
               <p className="soft">Leave it unticked and everything else still works.</p>
             </>

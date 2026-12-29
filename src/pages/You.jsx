@@ -10,6 +10,7 @@ import { getWellnessConsent, setWellnessConsent } from '../lib/consent';
 import { entryDay, toDate } from '../lib/dates';
 import { goalState } from '../lib/goals';
 import useMine from '../lib/useMine';
+import { within } from '../lib/save';
 import { Field, Problem, Sheet } from '../components/ui';
 
 const NAMES = ['goals', 'daily_logs', 'vault_letters'];
@@ -94,14 +95,16 @@ export default function You({ user, profile, onProfile }) {
     fail('name', '');
     try {
       await updateProfile(user, { displayName: name.trim() });
-      await setDoc(doc(db, 'users', user.uid), { name: name.trim() }, { merge: true });
+      await within(setDoc(doc(db, 'users', user.uid), { name: name.trim() }, { merge: true }));
       onProfile({ name: name.trim() });
       setNameNote('Saved');
     } catch { fail('name'); }
   };
   const pickMark = async (mark) => {
     fail('mark', '');
-    const value = profile.mark === mark ? '' : mark;
+    // Letting go of a picture brings back the Google photo, if there is one.
+    const photo = user.providerData?.find((p) => p.providerId === 'google.com')?.photoURL || '';
+    const value = profile.mark === mark ? photo : mark;
     try {
       await updateProfile(user, { photoURL: value });
       onProfile({ mark: value });
@@ -116,7 +119,7 @@ export default function You({ user, profile, onProfile }) {
     onProfile({ still: value });
     fail('still', '');
     try {
-      await setDoc(doc(db, 'users', user.uid, 'preferences', 'settings'), { reducedMotion: value }, { merge: true });
+      await within(setDoc(doc(db, 'users', user.uid, 'preferences', 'settings'), { reducedMotion: value }, { merge: true }));
     } catch { onProfile({ still: !value }); fail('still'); }
   };
   const exportData = async () => {
@@ -172,7 +175,7 @@ export default function You({ user, profile, onProfile }) {
 
       <section className="settings">
         <h2>Settings</h2>
-        <Switch label="Store wellness details" hint="Lets check-ins keep your mood, sleep, energy, water and reflections. Turning it off keeps what you’ve already saved." on={wellness} onChange={changeWellness} problem={problems.wellness} />
+        <Switch label="Store wellness details" hint="Keeps your moods, sleep, energy, water, reflections and wheel scores. Turning it off keeps what you’ve already saved, and you can still clear or delete any of it." on={wellness} onChange={changeWellness} problem={problems.wellness} />
         <Switch label="Less movement" hint="Turns off animations." on={profile.still} onChange={changeMotion} problem={problems.still} />
       </section>
 
